@@ -1,6 +1,6 @@
 # KMS Motors — Dealership Website & DMS Frontend Demo
 
-Run `npm install` then `npm run dev` inside `kms-demo` and open the local URL printed by Vite.
+From the repository root, run `cd frontend`, then `npm install` and `npm run dev`. Open the local URL printed by Vite.
 
 - **Public Website**: `Home`, `About`, `Vehicles`, and `Contact` pages with vehicle comparison, test ride booking, and showroom enquiry submission.
 - **DMS Admin Portal**: Collapsible sidebar powered by `lucide-react` covering `Dashboard`, `Reports`, `Leads`, `Customers`, `Test Drives`, `Quotations`, `Vehicle Catalogue`, `Inventory`, `Purchases`, `Sales`, `Invoices`, `Payments`, and `Settings`.
