@@ -1,4 +1,4 @@
-# KMS Motors — Dealership Website & DMS Frontend Demo
+# Kms_motors — Dealership Website & DMS Frontend Demo
 
 From the repository root, run `cd frontend`, then `npm install` and `npm run dev`. Open the local URL printed by Vite.
 
