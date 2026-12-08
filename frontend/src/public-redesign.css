@@ -1334,3 +1334,71 @@
     object-position: center 60%;
   }
 }
+
+
+/* ==========================================================================
+   13. Mobile Responsiveness Audit Fixes (320px–768px only)
+   ========================================================================== */
+@media (max-width: 600px) {
+  .pub-search-group,
+  .pub-search-box,
+  .pub-select {
+    width: 100%;
+  }
+
+  .pub-compare-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pub-full-hero-copy {
+    max-width: 100%;
+  }
+
+  .pub-full-hero-title {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  .pub-full-hero-content .btn-lg {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+}
+
+
+/* ==========================================================================
+   14. Modal Portal Layering & Mobile dvh Scrollability
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  padding: 16px;
+}
+
+.modal-panel {
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-head {
+  flex-shrink: 0;
+}
+
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-footer-fixed {
+  flex-shrink: 0;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  margin-top: 0;
+}

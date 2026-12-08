@@ -23,7 +23,7 @@ export function saveStorage(key, value) {
 }
 
 const IMAGE_BY_TYPE = {
-  Electric: '/images/Modern White Electric Scooter.png',
+  Electric: '/images/ms-shero.png',
   Petrol: '/images/Apex160.png',
   Commercial: '/images/cargo-ev.jpg',
 };
@@ -60,10 +60,10 @@ export function normalizeVehicles(list) {
       specWarranty: item.specWarranty || match?.specWarranty || 'Dealer warranty (Demo)',
       colours: item.colours || match?.colours || ['Standard'],
       image:
-        (item.image && !LEGACY_IMAGES.has(item.image) ? item.image : null) ||
         match?.image ||
+        (item.image && !LEGACY_IMAGES.has(item.image) ? item.image : null) ||
         IMAGE_BY_TYPE[item.type] ||
-        '/images/Modern White Electric Scooter.png',
+        '/images/ms-shero.png',
     };
   });
 }

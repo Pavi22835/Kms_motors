@@ -1,14 +1,20 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export function PublicModal({ modal, vehicles, settings, onClose, onSubmit }) {
   useEffect(() => {
-    if (!modal) return;
+    if (!modal) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [modal, onClose]);
 
   if (!modal) return null;
@@ -30,7 +36,7 @@ export function PublicModal({ modal, vehicles, settings, onClose, onSubmit }) {
     });
   };
 
-  return (
+  return createPortal(
     <div
       className="modal-backdrop"
       role="dialog"
@@ -55,7 +61,7 @@ export function PublicModal({ modal, vehicles, settings, onClose, onSubmit }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="modal-body">
+        <form id="pub-modal-form" onSubmit={handleSubmit} className="modal-body">
           <div className="form-grid">
             <label className="field">
               <span>Your Name</span>
@@ -108,16 +114,18 @@ export function PublicModal({ modal, vehicles, settings, onClose, onSubmit }) {
             />
           </label>
 
-          <div className="modal-actions">
-            <button type="button" className="btn btn-ghost" onClick={onClose}>
-              Cancel
-            </button>
-            <button type="submit" className="btn btn-primary">
-              {isTestDrive ? 'Request Test Ride' : 'Submit Enquiry'}
-            </button>
-          </div>
         </form>
+
+        <div className="modal-actions modal-footer-fixed">
+          <button type="button" className="btn btn-ghost" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" form="pub-modal-form" className="btn btn-primary">
+            {isTestDrive ? 'Request Test Ride' : 'Submit Enquiry'}
+          </button>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

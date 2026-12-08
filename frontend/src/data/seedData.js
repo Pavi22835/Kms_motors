@@ -61,7 +61,7 @@ export const SEED_VEHICLES = [
     specBrakes: 'Front Disc / Rear Drum',
     specWarranty: '3 yr battery plan (Demo)',
     colours: ['Matte Midnight Blue', 'Pearl White'],
-    image: '/images/Modern White Electric Scooter.png',
+    image: '/images/ms-shero.png',
   },
   {
     id: 'veh-jozhi',
@@ -76,7 +76,7 @@ export const SEED_VEHICLES = [
     specBrakes: 'Combi Drum Brakes',
     specWarranty: '2 yr battery plan (Demo)',
     colours: ['Glacier White', 'Slate Grey'],
-    image: '/images/Red-and-Black Electric Scooter Studio Shot.png',
+    image: '/images/jozhi-ev.png',
   },
   {
     id: 'veh-city-commuter',
