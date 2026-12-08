@@ -32,8 +32,8 @@ const FULL_BANNERS = [
     kicker: 'DMS AUTOS · Multibrand Showroom',
     heading: 'Your Journey. Your Ride.',
     ctaLabel: 'Explore Vehicles',
-    image: '/images/banner-showroom.jpg',
-    mobileImage: '/images/petrol-sport.jpg',
+    image: '/images/banner-1.jpg?v=3',
+    mobileImage: '/images/mobile-banner-showroom.jpg',
     alt: 'DMS AUTOS multi-brand two-wheeler showroom collection',
   },
   {
@@ -42,8 +42,8 @@ const FULL_BANNERS = [
     kicker: 'DMS AUTOS · Electric Lineup',
     heading: 'Ride Electric. Ride Smarter.',
     ctaLabel: 'Explore Electric',
-    image: '/images/banner-electric.jpg',
-    mobileImage: '/images/ev-compact.jpg',
+    image: '/images/banner-2.jpg?v=3',
+    mobileImage: '/images/mobile-banner-electric.jpg',
     alt: 'Electric scooters lineup in studio',
   },
   {
@@ -52,8 +52,8 @@ const FULL_BANNERS = [
     kicker: 'DMS AUTOS · Petrol Motorcycles & Scooters',
     heading: 'Power Every Journey.',
     ctaLabel: 'Explore Petrol',
-    image: '/images/banner-petrol.jpg',
-    mobileImage: '/images/banner-petrol.jpg',
+    image: '/images/banner-3.jpg?v=3',
+    mobileImage: '/images/mobile-banner-petrol.jpg',
     alt: 'Petrol motorcycles and scooters lineup',
   },
   {
@@ -62,8 +62,8 @@ const FULL_BANNERS = [
     kicker: 'DMS AUTOS · Commercial & Load',
     heading: 'Built for Your Business.',
     ctaLabel: 'Explore Commercial',
-    image: '/images/hero-showroom-scooters.jpg',
-    mobileImage: '/images/cargo-ev.jpg',
+    image: '/images/banner-4.jpg?v=3',
+    mobileImage: '/images/mobile-banner-commercial.jpg',
     alt: 'Commercial electric load vehicle',
   },
 ];
@@ -305,14 +305,12 @@ export function PublicSite({
           <>
             {/* Full-Width Edge-to-Edge Cinematic Hero Banners */}
             <section className="pub-full-hero" aria-label="Featured Showroom Banners">
-              <picture key={currentSlide.id}>
-                <source media="(max-width: 720px)" srcSet={currentSlide.mobileImage} />
-                <img
-                  src={currentSlide.image}
-                  alt={currentSlide.alt}
-                  className="pub-full-hero-img"
-                />
-              </picture>
+              <img
+                key={currentSlide.id}
+                src={currentSlide.image}
+                alt={currentSlide.alt}
+                className="pub-full-hero-img"
+              />
               <div className="pub-full-hero-scrim" />
 
               <div className="pub-container pub-full-hero-content">
