@@ -23,10 +23,17 @@ export function saveStorage(key, value) {
 }
 
 const IMAGE_BY_TYPE = {
-  Electric: '/images/ev-compact.jpg',
-  Petrol: '/images/petrol-commuter.jpg',
+  Electric: '/images/Modern White Electric Scooter.png',
+  Petrol: '/images/Apex160.png',
   Commercial: '/images/cargo-ev.jpg',
 };
+
+const LEGACY_IMAGES = new Set([
+  '/images/ev-spero.jpg',
+  '/images/ev-compact.jpg',
+  '/images/petrol-commuter.jpg',
+  '/images/petrol-sport.jpg',
+]);
 
 const SEED_BY_NAME = Object.fromEntries(
   SEED_VEHICLES.map((item) => [item.name.toLowerCase(), item])
@@ -52,7 +59,11 @@ export function normalizeVehicles(list) {
       specBrakes: item.specBrakes || match?.specBrakes || 'Disc / Drum',
       specWarranty: item.specWarranty || match?.specWarranty || 'Dealer warranty (Demo)',
       colours: item.colours || match?.colours || ['Standard'],
-      image: item.image || match?.image || IMAGE_BY_TYPE[item.type] || '/images/ev-compact.jpg',
+      image:
+        (item.image && !LEGACY_IMAGES.has(item.image) ? item.image : null) ||
+        match?.image ||
+        IMAGE_BY_TYPE[item.type] ||
+        '/images/Modern White Electric Scooter.png',
     };
   });
 }

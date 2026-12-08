@@ -1,8 +1,8 @@
 import React, { useCallback, useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
-import { AdminDashboard } from './components/AdminDashboard';
+import { AdminDashboard } from './admin/AdminDashboard';
 import { PublicModal } from './components/PublicModal';
-import { PublicSite } from './components/PublicSite';
+import { PublicSite } from './public/PublicSite';
 import {
   SEED_CUSTOMERS,
   SEED_INVENTORY,

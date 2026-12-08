@@ -1139,11 +1139,11 @@
 .pub-full-hero {
   position: relative;
   width: 100%;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 16 / 7;
   background: #0b0d11;
   overflow: hidden;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
 }
 
 .pub-full-hero-img {
@@ -1163,7 +1163,7 @@
 .pub-full-hero-content {
   position: relative;
   z-index: 2;
-  padding-bottom: 110px;
+  padding-bottom: 0;
 }
 
 .pub-full-hero-copy {
@@ -1237,9 +1237,10 @@
 
 @media (max-width: 720px) {
   .pub-full-hero {
-    aspect-ratio: 2 / 1;
+    aspect-ratio: 5 / 6;
     height: auto;
     min-height: 0;
+    align-items: flex-end;
   }
 
   .pub-full-hero-img {
