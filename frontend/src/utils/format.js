@@ -23,7 +23,7 @@ export function saveStorage(key, value) {
 }
 
 const IMAGE_BY_TYPE = {
-  Electric: '/images/ev-spero.jpg',
+  Electric: '/images/ev-compact.jpg',
   Petrol: '/images/petrol-commuter.jpg',
   Commercial: '/images/cargo-ev.jpg',
 };
@@ -38,8 +38,8 @@ export function normalizeVehicles(list) {
     const match = SEED_BY_NAME[(item.name || '').toLowerCase()];
     return {
       id: item.id || match?.id || `veh-${idx}-${Date.now()}`,
-      sku: item.sku || match?.sku || `KMS-MDL-${100 + idx}`,
-      brand: item.brand || match?.brand || 'KMS Multi-Brand',
+      sku: item.sku || match?.sku || `DMS-MDL-${100 + idx}`,
+      brand: item.brand || match?.brand || 'DMS AUTOS',
       name: item.name || 'Unnamed Model',
       type: item.type || 'Electric',
       price: Number(item.price || 0),
@@ -52,7 +52,7 @@ export function normalizeVehicles(list) {
       specBrakes: item.specBrakes || match?.specBrakes || 'Disc / Drum',
       specWarranty: item.specWarranty || match?.specWarranty || 'Dealer warranty (Demo)',
       colours: item.colours || match?.colours || ['Standard'],
-      image: item.image || match?.image || IMAGE_BY_TYPE[item.type] || '/images/ev-spero.jpg',
+      image: item.image || match?.image || IMAGE_BY_TYPE[item.type] || '/images/ev-compact.jpg',
     };
   });
 }

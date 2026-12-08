@@ -33,12 +33,13 @@ export const LEAD_STAGES = [
 ];
 
 export const SEED_SETTINGS = {
-  businessName: 'KMS Motors',
-  tagline: 'Multi-Brand Two-Wheeler Dealership',
-  address: 'No. 17, Mettupalayam Road, Karamadai, Coimbatore – 641104',
-  phone: '+91 96555 44100',
-  email: 'sales@kmsmotors-demo.in',
-  gstin: '33AAACK1234F1Z5 (Sample)',
+  businessName: 'DMS AUTOS',
+  tagline: 'MULTIBRAND SHOWROOM ⚡',
+  address: 'Punjai Puliyampatti, Tamil Nadu',
+  phone: '9566548631',
+  secondaryPhone: '7845287599',
+  email: '',
+  gstin: '',
   invoicePrefix: 'INV-2026',
   quotationPrefix: 'QT-2026',
   gstRate: 18,
@@ -49,7 +50,7 @@ export const SEED_SETTINGS = {
 export const SEED_VEHICLES = [
   {
     id: 'veh-ms-shero',
-    sku: 'KMS-EV-101',
+    sku: 'DMS-EV-101',
     brand: 'Shero Mobility',
     name: 'MS SHERO',
     type: 'Electric',
@@ -64,7 +65,7 @@ export const SEED_VEHICLES = [
   },
   {
     id: 'veh-jozhi',
-    sku: 'KMS-EV-102',
+    sku: 'DMS-EV-102',
     brand: 'Jozhi EV',
     name: 'JOZHI',
     type: 'Electric',
@@ -79,7 +80,7 @@ export const SEED_VEHICLES = [
   },
   {
     id: 'veh-city-commuter',
-    sku: 'KMS-PT-201',
+    sku: 'DMS-PT-201',
     brand: 'Hero Commuter',
     name: 'City Commuter',
     type: 'Petrol',
@@ -94,7 +95,7 @@ export const SEED_VEHICLES = [
   },
   {
     id: 'veh-urban-glide',
-    sku: 'KMS-PT-202',
+    sku: 'DMS-PT-202',
     brand: 'Urban Motors',
     name: 'Urban Glide 125',
     type: 'Petrol',
@@ -109,7 +110,7 @@ export const SEED_VEHICLES = [
   },
   {
     id: 'veh-apex-160',
-    sku: 'KMS-PT-203',
+    sku: 'DMS-PT-203',
     brand: 'Apex Moto',
     name: 'Apex 160 Street',
     type: 'Petrol',
@@ -124,8 +125,8 @@ export const SEED_VEHICLES = [
   },
   {
     id: 'veh-cargo-ev',
-    sku: 'KMS-CM-301',
-    brand: 'KMS Fleet',
+    sku: 'DMS-CM-301',
+    brand: 'Commercial EV Demo',
     name: 'Cargo EV',
     type: 'Commercial',
     price: 95000,
@@ -140,20 +141,20 @@ export const SEED_VEHICLES = [
 ];
 
 export const SEED_INVENTORY = [
-  { id: 'inv-101', brand: 'Shero Mobility', model: 'MS SHERO', colour: 'Matte Midnight Blue', chassisNo: 'KMSMEV26A01104', engineNo: 'HUB1800-4410', location: 'Bay A-01', availability: 'Available', price: 65000 },
-  { id: 'inv-102', brand: 'Shero Mobility', model: 'MS SHERO', colour: 'Pearl White', chassisNo: 'KMSMEV26A01105', engineNo: 'HUB1800-4411', location: 'Bay A-02', availability: 'Available', price: 65000 },
-  { id: 'inv-103', brand: 'Shero Mobility', model: 'MS SHERO', colour: 'Matte Midnight Blue', chassisNo: 'KMSMEV26A01106', engineNo: 'HUB1800-4412', location: 'Bay A-03', availability: 'Reserved', price: 65000 },
-  { id: 'inv-104', brand: 'Jozhi EV', model: 'JOZHI', colour: 'Glacier White', chassisNo: 'KMSMEV26B02210', engineNo: 'HUB1200-8821', location: 'Bay B-01', availability: 'Available', price: 38000 },
-  { id: 'inv-105', brand: 'Jozhi EV', model: 'JOZHI', colour: 'Slate Grey', chassisNo: 'KMSMEV26B02211', engineNo: 'HUB1200-8822', location: 'Bay B-02', availability: 'Available', price: 38000 },
-  { id: 'inv-106', brand: 'Jozhi EV', model: 'JOZHI', colour: 'Glacier White', chassisNo: 'KMSMEV26B02212', engineNo: 'HUB1200-8823', location: 'Bay B-03', availability: 'Available', price: 38000 },
-  { id: 'inv-107', brand: 'Hero Commuter', model: 'City Commuter', colour: 'Black Silver', chassisNo: 'KMSMPT26C03301', engineNo: 'PT109E-7710', location: 'Bay C-01', availability: 'Available', price: 78000 },
-  { id: 'inv-108', brand: 'Hero Commuter', model: 'City Commuter', colour: 'Cobalt Blue', chassisNo: 'KMSMPT26C03302', engineNo: 'PT109E-7711', location: 'Bay C-02', availability: 'Sold', price: 78000 },
-  { id: 'inv-109', brand: 'Urban Motors', model: 'Urban Glide 125', colour: 'Champagne Silver', chassisNo: 'KMSMPT26D04401', engineNo: 'PT124E-9012', location: 'Bay C-04', availability: 'Available', price: 84500 },
-  { id: 'inv-110', brand: 'Urban Motors', model: 'Urban Glide 125', colour: 'Graphite', chassisNo: 'KMSMPT26D04402', engineNo: 'PT124E-9013', location: 'Bay C-05', availability: 'Available', price: 84500 },
-  { id: 'inv-111', brand: 'Apex Moto', model: 'Apex 160 Street', colour: 'Pearl White & Black', chassisNo: 'KMSMPT26E05501', engineNo: 'PT160E-3101', location: 'Bay D-01', availability: 'Available', price: 118000 },
-  { id: 'inv-112', brand: 'Apex Moto', model: 'Apex 160 Street', colour: 'Crimson Red', chassisNo: 'KMSMPT26E05502', engineNo: 'PT160E-3102', location: 'Bay D-02', availability: 'Reserved', price: 118000 },
-  { id: 'inv-113', brand: 'KMS Fleet', model: 'Cargo EV', colour: 'Industrial Slate', chassisNo: 'KMSMCM26F06601', engineNo: 'HUB2200-5101', location: 'Yard E-01', availability: 'Available', price: 95000 },
-  { id: 'inv-114', brand: 'KMS Fleet', model: 'Cargo EV', colour: 'Signal Red', chassisNo: 'KMSMCM26F06602', engineNo: 'HUB2200-5102', location: 'Yard E-02', availability: 'In Transit', price: 95000 },
+  { id: 'inv-101', brand: 'Shero Mobility', model: 'MS SHERO', colour: 'Matte Midnight Blue', chassisNo: 'DMSAEV26A01104', engineNo: 'HUB1800-4410', location: 'Bay A-01', availability: 'Available', price: 65000 },
+  { id: 'inv-102', brand: 'Shero Mobility', model: 'MS SHERO', colour: 'Pearl White', chassisNo: 'DMSAEV26A01105', engineNo: 'HUB1800-4411', location: 'Bay A-02', availability: 'Available', price: 65000 },
+  { id: 'inv-103', brand: 'Shero Mobility', model: 'MS SHERO', colour: 'Matte Midnight Blue', chassisNo: 'DMSAEV26A01106', engineNo: 'HUB1800-4412', location: 'Bay A-03', availability: 'Reserved', price: 65000 },
+  { id: 'inv-104', brand: 'Jozhi EV', model: 'JOZHI', colour: 'Glacier White', chassisNo: 'DMSAEV26B02210', engineNo: 'HUB1200-8821', location: 'Bay B-01', availability: 'Available', price: 38000 },
+  { id: 'inv-105', brand: 'Jozhi EV', model: 'JOZHI', colour: 'Slate Grey', chassisNo: 'DMSAEV26B02211', engineNo: 'HUB1200-8822', location: 'Bay B-02', availability: 'Available', price: 38000 },
+  { id: 'inv-106', brand: 'Jozhi EV', model: 'JOZHI', colour: 'Glacier White', chassisNo: 'DMSAEV26B02212', engineNo: 'HUB1200-8823', location: 'Bay B-03', availability: 'Available', price: 38000 },
+  { id: 'inv-107', brand: 'Hero Commuter', model: 'City Commuter', colour: 'Black Silver', chassisNo: 'DMSAPT26C03301', engineNo: 'PT109E-7710', location: 'Bay C-01', availability: 'Available', price: 78000 },
+  { id: 'inv-108', brand: 'Hero Commuter', model: 'City Commuter', colour: 'Cobalt Blue', chassisNo: 'DMSAPT26C03302', engineNo: 'PT109E-7711', location: 'Bay C-02', availability: 'Sold', price: 78000 },
+  { id: 'inv-109', brand: 'Urban Motors', model: 'Urban Glide 125', colour: 'Champagne Silver', chassisNo: 'DMSAPT26D04401', engineNo: 'PT124E-9012', location: 'Bay C-04', availability: 'Available', price: 84500 },
+  { id: 'inv-110', brand: 'Urban Motors', model: 'Urban Glide 125', colour: 'Graphite', chassisNo: 'DMSAPT26D04402', engineNo: 'PT124E-9013', location: 'Bay C-05', availability: 'Available', price: 84500 },
+  { id: 'inv-111', brand: 'Apex Moto', model: 'Apex 160 Street', colour: 'Pearl White & Black', chassisNo: 'DMSAPT26E05501', engineNo: 'PT160E-3101', location: 'Bay D-01', availability: 'Available', price: 118000 },
+  { id: 'inv-112', brand: 'Apex Moto', model: 'Apex 160 Street', colour: 'Crimson Red', chassisNo: 'DMSAPT26E05502', engineNo: 'PT160E-3102', location: 'Bay D-02', availability: 'Reserved', price: 118000 },
+  { id: 'inv-113', brand: 'Commercial EV Demo', model: 'Cargo EV', colour: 'Industrial Slate', chassisNo: 'DMSACM26F06601', engineNo: 'HUB2200-5101', location: 'Yard E-01', availability: 'Available', price: 95000 },
+  { id: 'inv-114', brand: 'Commercial EV Demo', model: 'Cargo EV', colour: 'Signal Red', chassisNo: 'DMSACM26F06602', engineNo: 'HUB2200-5102', location: 'Yard E-02', availability: 'In Transit', price: 95000 },
 ];
 
 export const SEED_LEADS = [
@@ -165,22 +166,22 @@ export const SEED_LEADS = [
 ];
 
 export const SEED_CUSTOMERS = [
-  { id: 'CUS-201', name: 'Senthil Kumar P', phone: '98430 55120', email: 'senthil.p@example.in', city: 'Karamadai', address: '42 Bharathi Nagar, Karamadai, Coimbatore – 641104', gstin: '', createdAt: '2026-10-14' },
+  { id: 'CUS-201', name: 'Senthil Kumar P', phone: '98430 55120', email: 'senthil.p@example.in', city: '', address: '', gstin: '', createdAt: '2026-10-14' },
   { id: 'CUS-202', name: 'Lakshmi Narayanan', phone: '94431 28904', email: 'lakshmi.n@example.in', city: 'Mettupalayam', address: '18 Annur Main Road, Mettupalayam – 641301', gstin: '', createdAt: '2026-11-03' },
-  { id: 'CUS-203', name: 'Praveen Raj', phone: '97502 66411', email: 'praveen.raj@example.in', city: 'Coimbatore North', address: '105 Thudiyalur Cross, Coimbatore – 641034', gstin: '', createdAt: '2026-11-18' },
+  { id: 'CUS-203', name: 'Praveen Raj', phone: '97502 66411', email: 'praveen.raj@example.in', city: '', address: '', gstin: '', createdAt: '2026-11-18' },
   { id: 'CUS-204', name: 'Karthik Raja', phone: '99441 78320', email: 'karthik.logistics@example.in', city: 'Mettupalayam', address: '8 Market Yard Road, Mettupalayam – 641301', gstin: '33AAACF4412D1Z9', createdAt: '2026-11-22' },
 ];
 
 export const SEED_SUPPLIERS = [
-  { id: 'SUP-01', name: 'Coimbatore EV Mobility Dist.', contact: 'Ramesh Babu', phone: '0422 245 8810', city: 'Coimbatore', brands: 'Shero Mobility, Jozhi EV', leadTime: '5–7 days' },
+  { id: 'SUP-01', name: 'EV Mobility Distributor', contact: 'Ramesh Babu', phone: '0422 245 8810', city: '', brands: 'Shero Mobility, Jozhi EV', leadTime: '5–7 days' },
   { id: 'SUP-02', name: 'Kongu Two-Wheeler Wholesale', contact: 'Subramanian K', phone: '0422 254 1190', city: 'Erode', brands: 'Hero Commuter, Urban Motors, Apex Moto', leadTime: '4–6 days' },
-  { id: 'SUP-03', name: 'Southern Fleet Electric Hub', contact: 'Anandhi S', phone: '98420 77312', city: 'Chennai', brands: 'KMS Fleet', leadTime: '7–10 days' },
+  { id: 'SUP-03', name: 'Southern Fleet Electric Hub', contact: 'Anandhi S', phone: '98420 77312', city: 'Chennai', brands: 'Commercial EV Demo', leadTime: '7–10 days' },
 ];
 
 export const SEED_PURCHASES = [
-  { id: 'PO-2026-018', date: '2026-11-10', supplier: 'Coimbatore EV Mobility Dist.', brand: 'Shero Mobility', model: 'MS SHERO', qty: 4, unitCost: 54000, status: 'Received' },
+  { id: 'PO-2026-018', date: '2026-11-10', supplier: 'EV Mobility Distributor', brand: 'Shero Mobility', model: 'MS SHERO', qty: 4, unitCost: 54000, status: 'Received' },
   { id: 'PO-2026-019', date: '2026-11-15', supplier: 'Kongu Two-Wheeler Wholesale', brand: 'Urban Motors', model: 'Urban Glide 125', qty: 3, unitCost: 72000, status: 'Received' },
-  { id: 'PO-2026-020', date: '2026-11-24', supplier: 'Southern Fleet Electric Hub', brand: 'KMS Fleet', model: 'Cargo EV', qty: 2, unitCost: 81000, status: 'In Transit' },
+  { id: 'PO-2026-020', date: '2026-11-24', supplier: 'Southern Fleet Electric Hub', brand: 'Commercial EV Demo', model: 'Cargo EV', qty: 2, unitCost: 81000, status: 'In Transit' },
 ];
 
 export const SEED_TEST_DRIVES = [
@@ -213,7 +214,7 @@ export const SEED_QUOTATIONS = [
     validUntil: '2026-12-07',
     customerName: 'Meenakshi Sundaram',
     phone: '97890 45210',
-    address: 'Karamadai Main Road, Coimbatore',
+    address: '',
     model: 'Urban Glide 125',
     colour: 'Champagne Silver',
     qty: 1,
@@ -226,9 +227,9 @@ export const SEED_QUOTATIONS = [
 ];
 
 export const SEED_SALES = [
-  { id: 'SAL-1084', date: '2026-11-12', customer: 'Senthil Kumar P', phone: '98430 55120', model: 'MS SHERO', colour: 'Matte Midnight Blue', chassisNo: 'KMSMEV26A01098', amount: 65000, stage: 'Delivered', advisor: 'Dinesh K' },
-  { id: 'SAL-1085', date: '2026-11-18', customer: 'Lakshmi Narayanan', phone: '94431 28904', model: 'City Commuter', colour: 'Cobalt Blue', chassisNo: 'KMSMPT26C03302', amount: 78000, stage: 'Delivered', advisor: 'Priya M' },
-  { id: 'SAL-1086', date: '2026-11-24', customer: 'Praveen Raj', phone: '97502 66411', model: 'Apex 160 Street', colour: 'Crimson Red', chassisNo: 'KMSMPT26E05502', amount: 118000, stage: 'Finance / RTO', advisor: 'Dinesh K' },
+  { id: 'SAL-1084', date: '2026-11-12', customer: 'Senthil Kumar P', phone: '98430 55120', model: 'MS SHERO', colour: 'Matte Midnight Blue', chassisNo: 'DMSAEV26A01098', amount: 65000, stage: 'Delivered', advisor: 'Dinesh K' },
+  { id: 'SAL-1085', date: '2026-11-18', customer: 'Lakshmi Narayanan', phone: '94431 28904', model: 'City Commuter', colour: 'Cobalt Blue', chassisNo: 'DMSAPT26C03302', amount: 78000, stage: 'Delivered', advisor: 'Priya M' },
+  { id: 'SAL-1086', date: '2026-11-24', customer: 'Praveen Raj', phone: '97502 66411', model: 'Apex 160 Street', colour: 'Crimson Red', chassisNo: 'DMSAPT26E05502', amount: 118000, stage: 'Finance / RTO', advisor: 'Dinesh K' },
 ];
 
 export const SEED_INVOICES = [
@@ -237,12 +238,12 @@ export const SEED_INVOICES = [
     date: '2026-11-12',
     customerName: 'Senthil Kumar P',
     customerPhone: '98430 55120',
-    customerAddress: '42 Bharathi Nagar, Karamadai, Coimbatore – 641104',
+    customerAddress: '',
     customerGstin: '',
     brand: 'Shero Mobility',
     model: 'MS SHERO',
     colour: 'Matte Midnight Blue',
-    chassisNo: 'KMSMEV26A01098',
+    chassisNo: 'DMSAEV26A01098',
     engineNo: 'HUB1800-4402',
     hsnCode: '871160',
     qty: 1,
@@ -263,7 +264,7 @@ export const SEED_INVOICES = [
     brand: 'Hero Commuter',
     model: 'City Commuter',
     colour: 'Cobalt Blue',
-    chassisNo: 'KMSMPT26C03302',
+    chassisNo: 'DMSAPT26C03302',
     engineNo: 'PT109E-7711',
     hsnCode: '871120',
     qty: 1,
@@ -279,12 +280,12 @@ export const SEED_INVOICES = [
     date: '2026-11-24',
     customerName: 'Praveen Raj',
     customerPhone: '97502 66411',
-    customerAddress: '105 Thudiyalur Cross, Coimbatore – 641034',
+    customerAddress: '',
     customerGstin: '',
     brand: 'Apex Moto',
     model: 'Apex 160 Street',
     colour: 'Crimson Red',
-    chassisNo: 'KMSMPT26E05502',
+    chassisNo: 'DMSAPT26E05502',
     engineNo: 'PT160E-3102',
     hsnCode: '871120',
     qty: 1,
