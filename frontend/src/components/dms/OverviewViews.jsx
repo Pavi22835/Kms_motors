@@ -107,7 +107,7 @@ export function DashboardView({
           <div className="panel-head">
             <div>
               <h2>Sales &amp; Revenue Overview</h2>
-              <p>6-month illustrative trend updated with live invoice totals</p>
+              <p>6-month illustrative trend from local demo invoice records</p>
             </div>
           </div>
           <RevenueSalesChart
@@ -273,7 +273,7 @@ export function ReportsView({ vehicles, inventory, leads, sales, invoices, payme
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kms-motors-${reportType}-report.csv`;
+    a.download = `dms-autos-${reportType}-report.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

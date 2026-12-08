@@ -1,26 +1,80 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
-  Check,
+  Bike,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   LayoutDashboard,
+  Mail,
   MapPin,
+  Menu,
   MessageSquare,
   Phone,
   Search,
   ShieldCheck,
-  SlidersHorizontal,
+  Sparkles,
   Wrench,
   X,
+  Zap,
 } from 'lucide-react';
-import { formatINR } from '../utils/format';
+
+const toTelHref = (phone) => {
+  const digits = String(phone || '').replace(/\D/g, '');
+  return `tel:${digits.length === 10 ? `+91${digits}` : `+${digits}`}`;
+};
+
+const FULL_BANNERS = [
+  {
+    id: 'showroom',
+    filterKey: 'All',
+    kicker: 'DMS AUTOS · Multibrand Showroom',
+    heading: 'Your Journey. Your Ride.',
+    ctaLabel: 'Explore Vehicles',
+    image: '/images/banner-showroom.jpg',
+    mobileImage: '/images/petrol-sport.jpg',
+    alt: 'DMS AUTOS multi-brand two-wheeler showroom collection',
+  },
+  {
+    id: 'electric',
+    filterKey: 'Electric',
+    kicker: 'DMS AUTOS · Electric Lineup',
+    heading: 'Ride Electric. Ride Smarter.',
+    ctaLabel: 'Explore Electric',
+    image: '/images/banner-electric.jpg',
+    mobileImage: '/images/ev-compact.jpg',
+    alt: 'Electric scooters lineup in studio',
+  },
+  {
+    id: 'petrol',
+    filterKey: 'Petrol',
+    kicker: 'DMS AUTOS · Petrol Motorcycles & Scooters',
+    heading: 'Power Every Journey.',
+    ctaLabel: 'Explore Petrol',
+    image: '/images/banner-petrol.jpg',
+    mobileImage: '/images/banner-petrol.jpg',
+    alt: 'Petrol motorcycles and scooters lineup',
+  },
+  {
+    id: 'commercial',
+    filterKey: 'Commercial',
+    kicker: 'DMS AUTOS · Commercial & Load',
+    heading: 'Built for Your Business.',
+    ctaLabel: 'Explore Commercial',
+    image: '/images/hero-showroom-scooters.jpg',
+    mobileImage: '/images/cargo-ev.jpg',
+    alt: 'Commercial electric load vehicle',
+  },
+];
+
+const NAV_ITEMS = ['Home', 'About', 'Vehicles', 'Contact'];
 
 export function PublicSite({
   page,
   setPage,
   onOpenAdmin,
   vehicles,
-  inventory,
   settings,
   filter,
   setFilter,
@@ -33,16 +87,42 @@ export function PublicSite({
 }) {
   const [sortBy, setSortBy] = useState('default');
   const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const availabilityByModel = useMemo(() => {
-    const counts = {};
-    inventory.forEach((unit) => {
-      if (unit.availability === 'Available') {
-        counts[unit.model] = (counts[unit.model] || 0) + 1;
-      }
-    });
-    return counts;
-  }, [inventory]);
+  const currentSlide = FULL_BANNERS[activeSlide];
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    settings.address
+  )}`;
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % FULL_BANNERS.length);
+    }, 6500);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Scroll-reveal observer
+  useEffect(() => {
+    const els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-visible'));
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [page, filter, query]);
 
   const visibleVehicles = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -52,20 +132,18 @@ export function PublicSite({
         !q ||
         v.name.toLowerCase().includes(q) ||
         (v.brand || '').toLowerCase().includes(q) ||
-        v.type.toLowerCase().includes(q) ||
-        (v.detail || '').toLowerCase().includes(q);
+        v.type.toLowerCase().includes(q);
       return catOk && textOk;
     });
 
-    if (sortBy === 'price-asc') return [...filtered].sort((a, b) => a.price - b.price);
-    if (sortBy === 'price-desc') return [...filtered].sort((a, b) => b.price - a.price);
-    if (sortBy === 'stock-desc') {
-      return [...filtered].sort(
-        (a, b) => (availabilityByModel[b.name] || 0) - (availabilityByModel[a.name] || 0)
-      );
+    if (sortBy === 'name-asc') {
+      return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (sortBy === 'name-desc') {
+      return [...filtered].sort((a, b) => b.name.localeCompare(a.name));
     }
     return filtered;
-  }, [vehicles, filter, query, sortBy, availabilityByModel]);
+  }, [vehicles, filter, query, sortBy]);
 
   const comparedVehicles = useMemo(
     () => vehicles.filter((v) => compare.includes(v.name)),
@@ -77,6 +155,23 @@ export function PublicSite({
       checked ? (prev.includes(name) ? prev : [...prev, name]) : prev.filter((n) => n !== name)
     );
   };
+
+  const navigate = (nextPage) => {
+    setPage(nextPage);
+    setMobileMenuOpen(false);
+  };
+
+  function handleBannerAction(action) {
+    if (action === 'vehicles') {
+      navigate('Vehicles');
+      return;
+    }
+    if (action === 'testdrive') {
+      onOpenPublicModal('Test Drive');
+      return;
+    }
+    onOpenPublicModal('Enquiry');
+  }
 
   function handleContactSubmit(e) {
     e.preventDefault();
@@ -93,265 +188,248 @@ export function PublicSite({
   }
 
   return (
-    <div className="site-wrap">
-      <div className="utility-bar">
-        <div className="container utility-inner">
-          <div className="utility-items">
-            <span>
-              <MapPin size={13} /> {settings.address}
-            </span>
-            <span>
-              <Clock size={13} /> Mon – Sat: 9:00 AM – 7:30 PM
-            </span>
-          </div>
-          <div className="utility-items">
-            <a href={`tel:${settings.phone.replace(/\s+/g, '')}`}>
-              <Phone size={13} /> {settings.phone}
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <header className="site-header">
-        <div className="container header-inner">
+    <div className="pub-shell">
+      {/* Header / Navbar */}
+      <header className="pub-header">
+        <div className="pub-container pub-header-inner">
           <button
             type="button"
-            className="brand-logo-btn"
-            onClick={() => setPage('Home')}
-            aria-label="KMS Motors Home"
+            className="pub-brand"
+            onClick={() => navigate('Home')}
+            aria-label={settings.businessName}
           >
             <img
-              src="/images/kms-logo.png"
-              alt="KMS Motors Multi-Brand Two Wheeler Dealership"
-              className="brand-logo-img"
+              src="/images/dms-autos-emblem.png"
+              alt="DMS AUTOS"
+              className="pub-brand-logo"
             />
+            <div className="pub-brand-text">
+              <span className="pub-brand-name">{settings.businessName}</span>
+              <span className="pub-brand-sub">Multi-brand Showroom</span>
+            </div>
           </button>
 
-          <nav className="site-nav" aria-label="Main navigation">
-            {['Home', 'About', 'Vehicles', 'Contact'].map((navPage) => (
+          <nav className="pub-nav" aria-label="Primary Navigation">
+            {NAV_ITEMS.map((item) => (
               <button
-                key={navPage}
+                key={item}
                 type="button"
-                className={page === navPage ? 'nav-link active' : 'nav-link'}
-                onClick={() => setPage(navPage)}
+                className={`pub-nav-link ${page === item ? 'active' : ''}`}
+                onClick={() => navigate(item)}
               >
-                {navPage}
+                {item}
               </button>
             ))}
           </nav>
 
-          <div className="header-actions">
+          <div className="pub-header-actions">
+            <a
+              href={toTelHref(settings.phone)}
+              className="btn btn-ghost btn-sm pub-call-btn"
+            >
+              <Phone size={14} />
+              {settings.phone}
+            </a>
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-primary btn-sm pub-desktop-action"
               onClick={() => onOpenPublicModal('Test Drive')}
             >
               Book Test Ride
             </button>
-            <button type="button" className="btn btn-primary" onClick={onOpenAdmin}>
-              <LayoutDashboard size={15} /> DMS Admin
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm pub-desktop-action"
+              onClick={onOpenAdmin}
+              title="Open Dealer Management System"
+            >
+              <LayoutDashboard size={14} />
+              DMS
+            </button>
+            <button
+              type="button"
+              className="pub-mobile-toggle"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
+
+        {mobileMenuOpen && (
+          <div className="pub-mobile-drawer">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={`pub-nav-link ${page === item ? 'active' : ''}`}
+                style={{ textAlign: 'left', width: '100%' }}
+                onClick={() => navigate(item)}
+              >
+                {item}
+              </button>
+            ))}
+            <div className="pub-mobile-drawer-actions">
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                style={{ width: '100%' }}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenPublicModal('Test Drive');
+                }}
+              >
+                Book Test Ride
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                style={{ width: '100%' }}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenAdmin();
+                }}
+              >
+                <LayoutDashboard size={14} />
+                DMS Dashboard
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
-      <main className="site-main">
+      {/* Main Content */}
+      <main className="pub-main">
         {page === 'Home' && (
-          <section className="hero-banner">
-            <img
-              src="/images/showroom-hero.jpg"
-              alt="KMS Motors multi-brand two-wheeler showroom"
-              className="hero-photo"
-            />
-            <div className="hero-scrim" />
-            <div className="container hero-content">
-              <div className="hero-text-col">
-                <span className="eyebrow">Karamadai Showroom · Coimbatore</span>
-                <h1>Multi-Brand Electric, Petrol &amp; Commercial Two-Wheelers.</h1>
-                <p>
-                  Compare daily commuter scooters, city motorcycles, and commercial cargo EVs in one showroom with transparent quotations, on-site finance support, and dedicated servicing.
-                </p>
-                <div className="hero-cta-row">
+          <>
+            {/* Full-Width Edge-to-Edge Cinematic Hero Banners */}
+            <section className="pub-full-hero" aria-label="Featured Showroom Banners">
+              <picture key={currentSlide.id}>
+                <source media="(max-width: 720px)" srcSet={currentSlide.mobileImage} />
+                <img
+                  src={currentSlide.image}
+                  alt={currentSlide.alt}
+                  className="pub-full-hero-img"
+                />
+              </picture>
+              <div className="pub-full-hero-scrim" />
+
+              <div className="pub-container pub-full-hero-content">
+                <div className="pub-full-hero-copy">
+                  <span className="pub-full-hero-kicker">{currentSlide.kicker}</span>
+                  <h1 className="pub-full-hero-title">{currentSlide.heading}</h1>
+                  <div className="pub-hero-ctas">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-lg"
+                      onClick={() => {
+                        setFilter(currentSlide.filterKey);
+                        navigate('Vehicles');
+                      }}
+                    >
+                      {currentSlide.ctaLabel}
+                      <ArrowRight size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn pub-btn-ghost-dark btn-lg"
+                      onClick={() => onOpenPublicModal('Test Drive')}
+                    >
+                      Book Test Ride
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="pub-full-hero-arrow left"
+                aria-label="Previous banner"
+                onClick={() =>
+                  setActiveSlide((prev) => (prev - 1 + FULL_BANNERS.length) % FULL_BANNERS.length)
+                }
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                type="button"
+                className="pub-full-hero-arrow right"
+                aria-label="Next banner"
+                onClick={() => setActiveSlide((prev) => (prev + 1) % FULL_BANNERS.length)}
+              >
+                <ChevronRight size={20} />
+              </button>
+
+              <div className="pub-full-hero-dots" role="tablist" aria-label="Banner slides">
+                {FULL_BANNERS.map((b, idx) => (
                   <button
-                    type="button"
-                    className="btn btn-primary btn-lg"
-                    onClick={() => setPage('Vehicles')}
-                  >
-                    Browse Vehicles <ArrowRight size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-surface btn-lg"
-                    onClick={() => onOpenPublicModal('Test Drive')}
-                  >
-                    Schedule Test Ride
-                  </button>
-                </div>
-              </div>
-
-              <div className="hero-highlights">
-                <div>
-                  <strong>{vehicles.length} Showroom Models</strong>
-                  <span>Electric, Petrol &amp; Commercial</span>
-                </div>
-                <div>
-                  <strong>On-Site Finance</strong>
-                  <span>Flexible down-payment plans</span>
-                </div>
-                <div>
-                  <strong>Service &amp; Spares</strong>
-                  <span>Dedicated Karamadai workshop</span>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {['Home', 'Vehicles'].includes(page) && (
-          <section className="section container">
-            <div className="section-head">
-              <div>
-                <span className="eyebrow-dark">Showroom Lineup</span>
-                <h2>
-                  {page === 'Vehicles' ? 'Vehicle Catalogue' : 'Explore Our Vehicles'}
-                </h2>
-                <p className="section-sub">
-                  Showing {visibleVehicles.length} of {vehicles.length} illustrative showroom models. Prices and specifications are sample demo figures.
-                </p>
-              </div>
-
-              <div className="catalog-controls">
-                <div className="search-field">
-                  <Search size={15} />
-                  <input
-                    type="search"
-                    placeholder="Search brand or model..."
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    aria-label="Search vehicle models"
-                  />
-                </div>
-                <div className="sort-field">
-                  <SlidersHorizontal size={15} />
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    aria-label="Sort vehicles"
-                  >
-                    <option value="default">Featured Order</option>
-                    <option value="price-asc">Price: Low to High</option>
-                    <option value="price-desc">Price: High to Low</option>
-                    <option value="stock-desc">Stock Availability</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div className="filter-tabs" role="tablist" aria-label="Vehicle category filter">
-              {['All', 'Electric', 'Petrol', 'Commercial'].map((cat) => {
-                const count =
-                  cat === 'All'
-                    ? vehicles.length
-                    : vehicles.filter((v) => v.type === cat).length;
-                return (
-                  <button
-                    key={cat}
+                    key={b.id}
                     type="button"
                     role="tab"
-                    aria-selected={filter === cat}
-                    className={filter === cat ? 'filter-tab active' : 'filter-tab'}
-                    onClick={() => setFilter(cat)}
-                  >
-                    {cat} <span>{count}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {visibleVehicles.length === 0 ? (
-              <div className="empty-box">
-                <p>No models match “{query}” in {filter}.</p>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => {
-                    setFilter('All');
-                    setQuery('');
-                  }}
-                >
-                  Reset Filters
-                </button>
+                    aria-selected={idx === activeSlide}
+                    aria-label={b.heading}
+                    className={`pub-hero-dot ${idx === activeSlide ? 'active' : ''}`}
+                    onClick={() => setActiveSlide(idx)}
+                  />
+                ))}
               </div>
-            ) : (
-              <div className="vehicle-grid">
-                {visibleVehicles.map((v) => {
-                  const readyUnits = availabilityByModel[v.name] || 0;
-                  const isCompared = compare.includes(v.name);
-                  return (
-                    <article className="vehicle-card" key={v.id || v.name}>
-                      <div className="vehicle-photo-wrap">
+            </section>
+
+            {/* Featured Lineup */}
+            <section className="pub-section">
+              <div className="pub-container">
+                <div className="pub-section-head reveal">
+                  <div>
+                    <span className="pub-section-eyebrow">Featured Lineup</span>
+                    <h2 className="pub-section-title">Popular Models in Stock</h2>
+                    <p className="pub-section-sub">
+                      Handpicked electric scooters, daily commuters, and performance bikes available
+                      for test rides and immediate enquiry.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => navigate('Vehicles')}
+                  >
+                    Browse Full Catalogue
+                    <ArrowRight size={15} />
+                  </button>
+                </div>
+
+                <div className="pub-grid">
+                  {vehicles.slice(0, 6).map((v) => (
+                    <article className="pub-card reveal" key={v.id || v.name}>
+                      <div className="pub-card-media">
                         <img
                           src={v.image}
                           alt={`${v.brand} ${v.name}`}
-                          className="vehicle-photo"
+                          className="pub-card-img"
                           loading="lazy"
                         />
+                        <span className="pub-card-badge">{v.type}</span>
                       </div>
-
-                      <div className="vehicle-body">
-                        <div className="vehicle-meta-row">
-                          <span className="vehicle-cat">
-                            {v.brand} · {v.type}
-                          </span>
-                          <span
-                            className={`status-inline ${
-                              readyUnits > 0 ? 'status-success' : 'status-warning'
-                            }`}
-                          >
-                            <i /> {readyUnits > 0 ? `${readyUnits} ready` : 'Order only'}
-                          </span>
+                      <div className="pub-card-body">
+                        <div>
+                          <div className="pub-card-brand">{v.brand}</div>
+                          <h3 className="pub-card-title">{v.name}</h3>
                         </div>
-
-                        <h3 className="vehicle-title">{v.name}</h3>
-                        <p className="vehicle-desc">{v.detail}</p>
-
-                        <dl className="vehicle-specs">
-                          <div>
-                            <dt>Powertrain</dt>
-                            <dd>{v.specPower}</dd>
-                          </div>
-                          <div>
-                            <dt>{v.type === 'Petrol' ? 'Fuel / Drive' : 'Charging'}</dt>
-                            <dd>{v.specChargeOrFuel}</dd>
-                          </div>
-                        </dl>
-
-                        <div className="vehicle-price-row">
-                          <div>
-                            <span className="price-label">Indicative Ex-Showroom (Demo)</span>
-                            <div className="price-value">{formatINR(v.price)}</div>
-                          </div>
-                          <label className="compare-check">
-                            <input
-                              type="checkbox"
-                              checked={isCompared}
-                              onChange={(e) => toggleCompare(v.name, e.target.checked)}
-                            />
-                            <span>Compare</span>
-                          </label>
+                        <div className="pub-card-specs">
+                          <span>{v.rangeOrMileage || 'City & Highway'}</span>
+                          <span>{v.power || 'Standard Trim'}</span>
                         </div>
-
-                        <div className="vehicle-actions">
+                        <div className="pub-card-actions">
                           <button
                             type="button"
-                            className="btn btn-primary"
+                            className="btn btn-primary btn-sm"
                             onClick={() => onOpenPublicModal('Enquiry', v.name)}
                           >
-                            Enquire Now
+                            Enquire
                           </button>
                           <button
                             type="button"
-                            className="btn btn-ghost"
+                            className="btn btn-ghost btn-sm"
                             onClick={() => onOpenPublicModal('Test Drive', v.name)}
                           >
                             Test Ride
@@ -359,325 +437,435 @@ export function PublicSite({
                         </div>
                       </div>
                     </article>
-                  );
-                })}
+                  ))}
+                </div>
               </div>
-            )}
+            </section>
+          </>
+        )}
 
-            {comparedVehicles.length > 0 && (
-              <div className="compare-panel">
-                <div className="compare-head">
-                  <div>
-                    <span className="eyebrow-dark">Side-by-Side Comparison</span>
-                    <h3>Comparing {comparedVehicles.length} Selected Models</h3>
+        {page === 'Vehicles' && (
+          <section className="pub-section">
+            <div className="pub-container">
+              <div className="pub-section-head">
+                <div>
+                  <span className="pub-section-eyebrow">Vehicle Catalogue</span>
+                  <h1 className="pub-section-title">Explore All Two-Wheelers</h1>
+                  <p className="pub-section-sub">
+                    Showing {visibleVehicles.length} of {vehicles.length} models. Filter by
+                    category, search by brand, or compare up to 3 models.
+                  </p>
+                </div>
+              </div>
+
+              <div className="pub-filter-bar">
+                <div className="pub-pills" role="tablist" aria-label="Vehicle categories">
+                  {['All', 'Electric', 'Petrol', 'Commercial'].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="tab"
+                      aria-selected={filter === cat}
+                      className={`pub-pill ${filter === cat ? 'active' : ''}`}
+                      onClick={() => setFilter(cat)}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="pub-search-group">
+                  <div className="pub-search-box">
+                    <Search size={15} />
+                    <input
+                      type="search"
+                      className="pub-search-input"
+                      placeholder="Search model or brand..."
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                    />
                   </div>
+                  <select
+                    className="pub-select"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    aria-label="Sort vehicles"
+                  >
+                    <option value="default">Sort: Featured</option>
+                    <option value="name-asc">Name: A to Z</option>
+                    <option value="name-desc">Name: Z to A</option>
+                  </select>
+                </div>
+              </div>
+
+              {visibleVehicles.length === 0 ? (
+                <div className="empty-state">
+                  <span className="empty-state-icon">
+                    <Bike size={20} />
+                  </span>
+                  <h4>No matching vehicles</h4>
+                  <p>Try clearing your search query or switching back to all categories.</p>
                   <button
                     type="button"
-                    className="btn btn-ghost"
-                    onClick={() => setCompare([])}
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      setFilter('All');
+                      setQuery('');
+                    }}
                   >
-                    <X size={15} /> Clear Selection
+                    Reset Filters
                   </button>
                 </div>
-
-                <div className="table-scroll">
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>Model</th>
-                        <th>Brand &amp; Segment</th>
-                        <th>Indicative Price</th>
-                        <th>Powertrain</th>
-                        <th>Charging / Fuel</th>
-                        <th>Warranty</th>
-                        <th>Ready Stock</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {comparedVehicles.map((v) => {
-                        const qty = availabilityByModel[v.name] || 0;
-                        return (
-                          <tr key={v.id || v.name}>
-                            <td>
-                              <div className="table-vehicle-cell">
-                                <img src={v.image} alt={v.name} />
-                                <strong>{v.name}</strong>
-                              </div>
-                            </td>
-                            <td>
-                              {v.brand} ({v.type})
-                            </td>
-                            <td className="num-cell">{formatINR(v.price)}</td>
-                            <td>{v.specPower}</td>
-                            <td>{v.specChargeOrFuel}</td>
-                            <td>{v.specWarranty}</td>
-                            <td>
-                              <span
-                                className={`status-inline ${
-                                  qty > 0 ? 'status-success' : 'status-warning'
-                                }`}
-                              >
-                                <i /> {qty} units
-                              </span>
-                            </td>
-                            <td>
-                              <button
-                                type="button"
-                                className="btn btn-primary btn-sm"
-                                onClick={() => onOpenPublicModal('Enquiry', v.name)}
-                              >
-                                Enquire
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+              ) : (
+                <div className="pub-grid">
+                  {visibleVehicles.map((v) => {
+                    const isCompared = compare.includes(v.name);
+                    return (
+                      <article className="pub-card" key={v.id || v.name}>
+                        <div className="pub-card-media">
+                          <img
+                            src={v.image}
+                            alt={`${v.brand} ${v.name}`}
+                            className="pub-card-img"
+                            loading="lazy"
+                          />
+                          <span className="pub-card-badge">{v.type}</span>
+                        </div>
+                        <div className="pub-card-body">
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+                            <div>
+                              <div className="pub-card-brand">{v.brand}</div>
+                              <h3 className="pub-card-title">{v.name}</h3>
+                            </div>
+                            <label className="pub-compare-check">
+                              <input
+                                type="checkbox"
+                                checked={isCompared}
+                                onChange={(e) => toggleCompare(v.name, e.target.checked)}
+                              />
+                              Compare
+                            </label>
+                          </div>
+                          <div className="pub-card-specs">
+                            <span>{v.rangeOrMileage || 'City & Highway'}</span>
+                            <span>{v.power || 'Standard Trim'}</span>
+                          </div>
+                          <div className="pub-card-actions">
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => onOpenPublicModal('Enquiry', v.name)}
+                            >
+                              Get Quote
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              onClick={() => onOpenPublicModal('Test Drive', v.name)}
+                            >
+                              Test Ride
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
-              </div>
-            )}
+              )}
+
+              {comparedVehicles.length > 0 && (
+                <div className="pub-compare-bar">
+                  <div>
+                    <strong>Comparing {comparedVehicles.length} model(s):</strong>{' '}
+                    <span style={{ color: '#cbd5e1', fontSize: 13 }}>
+                      {comparedVehicles.map((v) => v.name).join(' · ')}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() =>
+                        onOpenPublicModal('Enquiry', comparedVehicles[0]?.name || '')
+                      }
+                    >
+                      Enquire Selected
+                    </button>
+                    <button
+                      type="button"
+                      className="btn pub-btn-ghost-dark btn-sm"
+                      onClick={() => setCompare([])}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </section>
         )}
 
         {page === 'About' && (
-          <section className="section container">
-            <div className="split-feature">
-              <div className="split-media">
-                <img
-                  src="/images/showroom-hero.jpg"
-                  alt="KMS Motors dealership showroom floor in Karamadai"
-                />
-              </div>
-              <div className="split-copy">
-                <span className="eyebrow-dark">About {settings.businessName}</span>
-                <h2>Multi-Brand Two-Wheeler Sales &amp; Service in Karamadai</h2>
-                <p>
-                  Located at {settings.address}, {settings.businessName} serves daily commuters, families, and commercial fleet operators across Karamadai, Mettupalayam, and northern Coimbatore.
+          <section className="pub-section">
+            <div className="pub-container pub-about-grid">
+              <div className="reveal">
+                <span className="pub-section-eyebrow">About {settings.businessName}</span>
+                <h1 className="pub-section-title">
+                  A Modern Multibrand Dealership Built Around Clarity.
+                </h1>
+                <p className="pub-section-sub" style={{ marginTop: 14 }}>
+                  Located in {settings.address}, {settings.businessName} brings together electric
+                  scooters, fuel-efficient commuters, and performance motorcycles under one roof.
                 </p>
-                <p>
-                  Visitors can inspect electric scooters, petrol commuters, and commercial cargo models side by side, request printed quotations, schedule test rides, and arrange financing at one desk.
+                <p className="pub-section-sub" style={{ marginTop: 12 }}>
+                  We focus on straightforward vehicle comparisons, transparent on-road pricing,
+                  guided test rides, and dependable after-sales support.
                 </p>
-                <ul className="check-list">
-                  <li>
-                    <Check size={16} /> Multi-brand Electric, Petrol &amp; Commercial showroom lineup
-                  </li>
-                  <li>
-                    <Check size={16} /> Transparent on-road quotations, RTO &amp; finance assistance
-                  </li>
-                  <li>
-                    <Check size={16} /> Pre-delivery inspection and scheduled maintenance support
-                  </li>
-                </ul>
-                <div className="hero-cta-row">
+                <div className="pub-hero-ctas" style={{ marginTop: 24 }}>
                   <button
                     type="button"
                     className="btn btn-primary"
-                    onClick={() => setPage('Vehicles')}
+                    onClick={() => navigate('Vehicles')}
                   >
-                    Explore Showroom Models
+                    Explore Catalogue
                   </button>
                   <button
                     type="button"
                     className="btn btn-ghost"
-                    onClick={() => setPage('Contact')}
+                    onClick={() => navigate('Contact')}
                   >
-                    Directions &amp; Contact
+                    Visit Showroom
                   </button>
                 </div>
+              </div>
+              <div className="reveal">
+                <img
+                  src="/images/about-showroom.jpg"
+                  alt="DMS AUTOS Showroom"
+                  className="pub-about-photo"
+                />
               </div>
             </div>
           </section>
         )}
 
         {page === 'Contact' && (
-          <section className="section container">
-            <div className="contact-grid">
-              <div className="contact-info-panel">
-                <span className="eyebrow-dark">Visit Our Showroom</span>
-                <h2>{settings.businessName} — Karamadai</h2>
-                <p className="section-sub">
-                  Walk in for a test ride, trade-in valuation, or finance consultation, or submit an enquiry directly.
-                </p>
+          <section className="pub-section">
+            <div className="pub-container">
+              <div className="pub-section-head">
+                <div>
+                  <span className="pub-section-eyebrow">Showroom & Enquiries</span>
+                  <h1 className="pub-section-title">Get in Touch</h1>
+                  <p className="pub-section-sub">
+                    Visit our showroom or send a quick enquiry for pricing, finance, or test rides.
+                  </p>
+                </div>
+              </div>
 
-                <div className="contact-details">
-                  <div className="contact-row">
-                    <MapPin size={17} />
+              <div className="pub-contact-grid">
+                <div className="pub-info-card">
+                  <div className="pub-info-row">
+                    <span className="pub-info-icon">
+                      <MapPin size={18} />
+                    </span>
                     <div>
                       <strong>Showroom Address</strong>
-                      <span>{settings.address}</span>
+                      <p style={{ color: 'var(--pub-muted)', fontSize: 13.5, marginTop: 4 }}>
+                        {settings.address}
+                      </p>
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ fontSize: 13, color: 'var(--pub-accent)', fontWeight: 600 }}
+                      >
+                        Open in Google Maps →
+                      </a>
                     </div>
                   </div>
-                  <div className="contact-row">
-                    <Phone size={17} />
+
+                  <div className="pub-info-row">
+                    <span className="pub-info-icon">
+                      <Phone size={18} />
+                    </span>
                     <div>
-                      <strong>Sales &amp; Service Desk</strong>
-                      <span>{settings.phone}</span>
+                      <strong>Phone</strong>
+                      <p style={{ color: 'var(--pub-muted)', fontSize: 13.5, marginTop: 4 }}>
+                        <a href={toTelHref(settings.phone)} style={{ color: 'inherit' }}>
+                          {settings.phone}
+                        </a>
+                      </p>
                     </div>
                   </div>
-                  <div className="contact-row">
-                    <Clock size={17} />
+
+                  <div className="pub-info-row">
+                    <span className="pub-info-icon">
+                      <Mail size={18} />
+                    </span>
                     <div>
-                      <strong>Business Hours</strong>
-                      <span>Monday – Saturday: 9:00 AM – 7:30 PM</span>
+                      <strong>Email</strong>
+                      <p style={{ color: 'var(--pub-muted)', fontSize: 13.5, marginTop: 4 }}>
+                        {settings.email}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pub-info-row">
+                    <span className="pub-info-icon">
+                      <Clock size={18} />
+                    </span>
+                    <div>
+                      <strong>Showroom Hours</strong>
+                      <p style={{ color: 'var(--pub-muted)', fontSize: 13.5, marginTop: 4 }}>
+                        Mon – Sat: 9:30 AM – 8:00 PM
+                      </p>
                     </div>
                   </div>
                 </div>
 
-                <a
-                  href="https://wa.me/919655544100"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-primary"
-                >
-                  <MessageSquare size={15} /> WhatsApp Showroom
-                </a>
-              </div>
-
-              <div className="contact-form-panel">
-                <h3>Send a Showroom Enquiry</h3>
-                <p className="section-sub">
-                  Demo enquiries submitted here are logged directly into the DMS Leads and Test Drives queues.
-                </p>
-
-                {contactSubmitted && (
-                  <div className="alert-success">
-                    <Check size={16} /> Demo enquiry recorded in LocalStorage. Switch to DMS Admin to review it.
-                  </div>
-                )}
-
-                <form onSubmit={handleContactSubmit} className="contact-form">
-                  <div className="form-grid">
+                <div className="pub-info-card">
+                  <h3 style={{ fontSize: 18 }}>Send an Enquiry</h3>
+                  {contactSubmitted && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        padding: '10px 12px',
+                        borderRadius: 8,
+                        background: '#ecfdf5',
+                        color: '#065f46',
+                        fontSize: 13.5,
+                      }}
+                    >
+                      <CheckCircle2 size={16} />
+                      Thank you! Your enquiry has been logged for our showroom team.
+                    </div>
+                  )}
+                  <form onSubmit={handleContactSubmit} className="modal-body" style={{ padding: 0 }}>
+                    <div className="form-grid">
+                      <label className="field">
+                        <span>Your Name</span>
+                        <input name="name" required placeholder="Full name" />
+                      </label>
+                      <label className="field">
+                        <span>Mobile Number</span>
+                        <input name="phone" type="tel" required placeholder="10-digit number" />
+                      </label>
+                    </div>
+                    <div className="form-grid">
+                      <label className="field">
+                        <span>Enquiry Type</span>
+                        <select name="enquiryType" defaultValue="Leads">
+                          <option value="Leads">Price / EMI Enquiry</option>
+                          <option value="Test Drives">Test Ride Request</option>
+                        </select>
+                      </label>
+                      <label className="field">
+                        <span>Vehicle Model</span>
+                        <select name="model" defaultValue={vehicles[0]?.name || ''}>
+                          {vehicles.map((v) => (
+                            <option key={v.id || v.name} value={v.name}>
+                              {v.brand} {v.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
                     <label className="field">
-                      <span>Your Name</span>
-                      <input name="name" required placeholder="Full name" />
+                      <span>Message (Optional)</span>
+                      <input name="notes" placeholder="Preferred time, exchange, or finance question" />
                     </label>
-                    <label className="field">
-                      <span>Mobile Number</span>
-                      <input name="phone" required placeholder="10-digit mobile" />
-                    </label>
-                  </div>
-
-                  <div className="form-grid">
-                    <label className="field">
-                      <span>Interested Model</span>
-                      <select name="model" defaultValue={vehicles[0]?.name || ''}>
-                        {vehicles.map((v) => (
-                          <option key={v.id || v.name} value={v.name}>
-                            {v.brand} {v.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="field">
-                      <span>Enquiry Type</span>
-                      <select name="enquiryType" defaultValue="Leads">
-                        <option value="Leads">Price &amp; Availability</option>
-                        <option value="Test Drives">Book Test Ride</option>
-                      </select>
-                    </label>
-                  </div>
-
-                  <label className="field">
-                    <span>Message / Preferred Time</span>
-                    <input
-                      name="notes"
-                      placeholder="e.g. Saturday morning test ride or EMI enquiry"
-                    />
-                  </label>
-
-                  <button type="submit" className="btn btn-primary">
-                    Submit Demo Enquiry
-                  </button>
-                </form>
+                    <button type="submit" className="btn btn-primary">
+                      <MessageSquare size={15} />
+                      Submit Enquiry
+                    </button>
+                  </form>
+                </div>
               </div>
             </div>
           </section>
         )}
-
-        <section className="section container">
-          <div className="dealership-banner">
-            <div className="banner-col">
-              <div className="banner-icon">
-                <ShieldCheck size={20} />
-              </div>
-              <div>
-                <h3>Flexible Finance &amp; Exchange Desk</h3>
-                <p>
-                  Compare indicative EMI plans, down-payment options, and old two-wheeler exchange estimates at our showroom.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => onOpenPublicModal('Enquiry')}
-              >
-                Request Quote
-              </button>
-            </div>
-
-            <div className="banner-divider" />
-
-            <div className="banner-col">
-              <div className="banner-icon">
-                <Wrench size={20} />
-              </div>
-              <div>
-                <h3>Pre-Delivery Inspection &amp; Support</h3>
-                <p>
-                  Every showroom unit undergoes chassis verification, battery or engine check, and documentation before handover.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => setPage('Contact')}
-              >
-                Contact Showroom
-              </button>
-            </div>
-          </div>
-        </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="container footer-grid">
-          <div>
-            <div className="footer-logo-plate">
-              <img src="/images/kms-logo.png" alt="KMS Motors" />
+      {/* Footer */}
+      <footer className="pub-footer">
+        <div className="pub-container">
+          <div className="pub-footer-grid">
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                <img
+                  src="/images/dms-autos-emblem.png"
+                  alt="DMS AUTOS"
+                  style={{ width: 34, height: 34, borderRadius: 6 }}
+                />
+                <strong style={{ color: '#ffffff', fontSize: 16 }}>{settings.businessName}</strong>
+              </div>
+              <p style={{ fontSize: 13.5, color: '#94a3b8', maxWidth: '34ch', lineHeight: 1.6 }}>
+                Multibrand two-wheeler showroom in {settings.address}. Electric scooters, commuters,
+                and motorcycles.
+              </p>
             </div>
-            <p className="footer-copy">
-              Multi-brand electric, petrol, and commercial two-wheeler dealership in Karamadai, Coimbatore.
-            </p>
-          </div>
-          <div>
-            <h4>Navigation</h4>
-            <div className="footer-links">
-              {['Home', 'About', 'Vehicles', 'Contact'].map((navPage) => (
-                <button key={navPage} type="button" onClick={() => setPage(navPage)}>
-                  {navPage}
+
+            <div>
+              <h4>Navigation</h4>
+              <div className="pub-footer-links">
+                {NAV_ITEMS.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className="pub-footer-link"
+                    onClick={() => navigate(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h4>Categories</h4>
+              <div className="pub-footer-links">
+                {['All', 'Electric', 'Petrol', 'Commercial'].map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className="pub-footer-link"
+                    onClick={() => {
+                      setFilter(cat);
+                      navigate('Vehicles');
+                    }}
+                  >
+                    {cat} Vehicles
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h4>Showroom</h4>
+              <div className="pub-footer-links">
+                <span style={{ fontSize: 13.5, color: '#94a3b8' }}>{settings.phone}</span>
+                <span style={{ fontSize: 13.5, color: '#94a3b8' }}>{settings.email}</span>
+                <button
+                  type="button"
+                  className="pub-footer-link"
+                  onClick={() => onOpenPublicModal('Test Drive')}
+                >
+                  Schedule a Test Ride →
                 </button>
-              ))}
-              <button type="button" onClick={onOpenAdmin}>
-                DMS Admin Portal
-              </button>
+              </div>
             </div>
           </div>
-          <div>
-            <h4>Showroom</h4>
-            <p className="footer-copy">
-              {settings.address}
-              <br />
-              Phone: {settings.phone} · Mon–Sat 9:00 AM – 7:30 PM
-            </p>
+
+          <div className="pub-footer-bottom">
+            <span>
+              © {new Date().getFullYear()} {settings.businessName}. All rights reserved.
+            </span>
+            <button type="button" className="pub-footer-link" onClick={onOpenAdmin}>
+              Dealer Management System (DMS)
+            </button>
           </div>
-        </div>
-        <div className="container footer-bottom">
-          <span>© 2026 {settings.businessName} · Dealership Concept Demo</span>
-          <span>
-            Frontend demonstration only · Illustrative models, indicative pricing, and sample records stored in LocalStorage.
-          </span>
         </div>
       </footer>
     </div>

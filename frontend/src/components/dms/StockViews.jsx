@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { VEHICLE_CATEGORIES } from '../../data/seedData';
 import { formatINR, getTone } from '../../utils/format';
+import { Pagination } from '../Pagination';
 
 const PHOTO_PRESETS = [
   { label: 'Electric Scooter — Matte Blue', value: '/images/ev-spero.jpg' },
@@ -53,7 +54,7 @@ export function CatalogueView({
       {
         ...(editModal || {}),
         id: isEdit ? editModal.id : `veh-${Date.now()}`,
-        sku: f.sku || `KMS-${Date.now().toString().slice(-4)}`,
+        sku: f.sku || `DMS-${Date.now().toString().slice(-4)}`,
         brand: f.brand,
         name: f.name,
         type: f.type,
@@ -119,7 +120,10 @@ export function CatalogueView({
           return (
             <article className="catalogue-card" key={v.id}>
               <div className="catalogue-photo">
-                <img src={v.image} alt={`${v.brand} ${v.name}`} />
+                <img
+                  src={v.image}
+                  alt={`Illustrative ${v.type.toLowerCase()} vehicle photo; exact model not confirmed`}
+                />
               </div>
               <div className="catalogue-body">
                 <div className="vehicle-meta-row">
@@ -198,7 +202,7 @@ export function CatalogueView({
             <div className="modal-body">
               <img
                 src={inspectModel.image}
-                alt={inspectModel.name}
+                alt={`Illustrative ${inspectModel.type.toLowerCase()} vehicle photo; exact model not confirmed`}
                 className="inspect-photo"
               />
               <div className="profile-grid">
@@ -279,7 +283,7 @@ export function CatalogueView({
                   <input
                     name="sku"
                     defaultValue={editModal.sku || ''}
-                    placeholder="KMS-EV-105"
+                    placeholder="DMS-EV-105"
                   />
                 </label>
                 <label className="field">
@@ -429,7 +433,7 @@ export function InventoryView({
       {
         ...(editUnit || {}),
         id: isEdit ? editUnit.id : `inv-${Date.now()}`,
-        brand: f.brand || modelObj?.brand || 'KMS Multi-Brand',
+        brand: f.brand || modelObj?.brand || 'DMS AUTOS',
         model: f.model,
         colour: f.colour,
         chassisNo: f.chassisNo.toUpperCase(),
@@ -654,7 +658,7 @@ export function InventoryView({
                     name="chassisNo"
                     required
                     defaultValue={editUnit.chassisNo || ''}
-                    placeholder="KMSMEV26A01199"
+                    placeholder="DMSAEV26A01199"
                   />
                 </label>
                 <label className="field">
@@ -713,6 +717,8 @@ export function PurchasesView({
 }) {
   const [showPO, setShowPO] = useState(false);
   const [showSup, setShowSup] = useState(false);
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
 
   const handleAddPO = (e) => {
     e.preventDefault();
@@ -779,7 +785,7 @@ export function PurchasesView({
               </tr>
             </thead>
             <tbody>
-              {purchases.map((po) => (
+              {purchases.slice((page - 1) * pageSize, page * pageSize).map((po) => (
                 <tr key={po.id}>
                   <td className="mono-cell"><strong>{po.id}</strong></td>
                   <td className="mono-cell">{po.date}</td>
@@ -814,6 +820,12 @@ export function PurchasesView({
             </tbody>
           </table>
         </div>
+        <Pagination
+          totalItems={purchases.length}
+          pageSize={pageSize}
+          currentPage={page}
+          onPageChange={setPage}
+        />
       </section>
 
       <section className="panel">

@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CreditCard,
   FileSpreadsheet,
+  Info,
   LayoutDashboard,
   Menu,
   PanelLeftClose,
@@ -92,12 +93,18 @@ export function AdminDashboard({
             type="button"
             className="dms-logo-plate"
             onClick={() => selectTab('Dashboard')}
-            title="KMS Motors DMS"
+            title="DMS AUTOS Dashboard"
           >
-            {collapsed ? (
-              <img src="/favicon.png" alt="KMS Motors" className="dms-logo-mini" />
-            ) : (
-              <img src="/images/kms-logo.png" alt="KMS Motors" className="dms-logo-full" />
+            <img
+              src="/images/dms-autos-emblem.png"
+              alt={settings.businessName || 'DMS AUTOS'}
+              className="dms-logo-emblem"
+            />
+            {!collapsed && (
+              <div className="dms-brand-copy">
+                <span className="dms-brand-title">{settings.businessName || 'DMS AUTOS'}</span>
+                <span className="dms-brand-sub">Dealer Management System</span>
+              </div>
             )}
           </button>
 
@@ -168,7 +175,7 @@ export function AdminDashboard({
               {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
             </button>
             <div>
-              <div className="dms-breadcrumb">{settings.businessName} DMS / {tab}</div>
+              <div className="dms-breadcrumb">{settings.businessName} / {tab}</div>
               <h1 className="dms-page-title">{tab}</h1>
             </div>
           </div>
@@ -186,6 +193,11 @@ export function AdminDashboard({
         </header>
 
         <main className="dms-content">
+          <div className="demo-data-notice" role="note" style={{ fontSize: 12, padding: '6px 12px' }}>
+            <Info size={14} aria-hidden="true" />
+            <span>Sample records — saved locally in this browser.</span>
+          </div>
+
           {tab === 'Dashboard' && (
             <DashboardView
               vehicles={vehicles}

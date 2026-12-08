@@ -13,6 +13,7 @@ import {
   formatINR,
   getTone,
 } from '../../utils/format';
+import { Pagination } from '../Pagination';
 
 const DELIVERY_STAGES = ['Booked', 'Finance / RTO', 'PDI Ready', 'Delivered'];
 
@@ -26,6 +27,8 @@ export function SalesView({
 }) {
   const [stageFilter, setStageFilter] = useState('All');
   const [showAdd, setShowAdd] = useState(false);
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
 
   const visible = useMemo(
     () =>
@@ -110,7 +113,7 @@ export function SalesView({
               </tr>
             </thead>
             <tbody>
-              {visible.map((s) => (
+              {visible.slice((page - 1) * pageSize, page * pageSize).map((s) => (
                 <tr key={s.id}>
                   <td className="mono-cell"><strong>{s.id}</strong></td>
                   <td className="mono-cell">{s.date}</td>
@@ -147,6 +150,12 @@ export function SalesView({
             </tbody>
           </table>
         </div>
+        <Pagination
+          totalItems={visible.length}
+          pageSize={pageSize}
+          currentPage={page}
+          onPageChange={setPage}
+        />
       </section>
 
       {showAdd && (
@@ -286,7 +295,7 @@ export function InvoicesView({
       customerPhone: f.customerPhone,
       customerAddress: f.customerAddress,
       customerGstin: f.customerGstin || '',
-      brand: modelObj?.brand || 'KMS Multi-Brand',
+      brand: modelObj?.brand || 'DMS AUTOS',
       model: f.model,
       colour: f.colour,
       chassisNo: f.chassisNo.toUpperCase(),
@@ -374,12 +383,12 @@ export function InvoicesView({
 
             <div className="print-sheet a4-invoice" id="printable-a4-invoice">
               <div className="sheet-header">
-                <img src="/images/kms-logo.png" alt="KMS Motors" className="sheet-logo" />
+                <img src="/images/dms-autos-full.png" alt="DMS AUTOS — Multibrand Showroom" className="sheet-logo" />
                 <div className="sheet-company">
                   <strong>{settings.businessName}</strong>
                   <span>{settings.address}</span>
-                  <span>Phone: {settings.phone} · Email: {settings.email}</span>
-                  <span>GSTIN: {settings.gstin}</span>
+                  <span>Phone: {settings.phone} · {settings.secondaryPhone}</span>
+                  {settings.gstin && <span>GSTIN: {settings.gstin}</span>}
                 </div>
               </div>
 
@@ -396,7 +405,7 @@ export function InvoicesView({
                 <div className="sheet-customer">
                   <strong>Billed To (Customer Details):</strong>
                   <div className="party-name">{active.customerName}</div>
-                  <div>{active.customerAddress}</div>
+                  {active.customerAddress && <div>{active.customerAddress}</div>}
                   <div>Phone: {active.customerPhone}</div>
                   <div>
                     Customer GSTIN:{' '}
@@ -561,7 +570,7 @@ export function InvoicesView({
               </div>
               <label className="field">
                 <span>Billing Address</span>
-                <input name="customerAddress" required defaultValue="Karamadai, Coimbatore" />
+                <input name="customerAddress" required placeholder="Customer address" />
               </label>
               <div className="form-grid">
                 <label className="field">
@@ -580,7 +589,7 @@ export function InvoicesView({
               <div className="form-grid">
                 <label className="field">
                   <span>Chassis Number</span>
-                  <input name="chassisNo" required placeholder="KMSMEV26A01190" />
+                  <input name="chassisNo" required placeholder="DMSAEV26A01190" />
                 </label>
                 <label className="field">
                   <span>Engine / Motor No.</span>
@@ -634,6 +643,8 @@ export function InvoicesView({
 export function PaymentsView({ payments, invoices, onRecordPayment }) {
   const [modeFilter, setModeFilter] = useState('All');
   const [showAdd, setShowAdd] = useState(false);
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
 
   const invoiceBalances = useMemo(
     () =>
@@ -745,7 +756,7 @@ export function PaymentsView({ payments, invoices, onRecordPayment }) {
                 </tr>
               </thead>
               <tbody>
-                {visiblePayments.map((p) => (
+                {visiblePayments.slice((page - 1) * pageSize, page * pageSize).map((p) => (
                   <tr key={p.id}>
                     <td className="mono-cell"><strong>{p.id}</strong></td>
                     <td className="mono-cell">{p.date}</td>
@@ -761,6 +772,12 @@ export function PaymentsView({ payments, invoices, onRecordPayment }) {
               </tbody>
             </table>
           </div>
+          <Pagination
+            totalItems={visiblePayments.length}
+            pageSize={pageSize}
+            currentPage={page}
+            onPageChange={setPage}
+          />
         </section>
 
         <section className="panel">
@@ -804,6 +821,12 @@ export function PaymentsView({ payments, invoices, onRecordPayment }) {
               </tbody>
             </table>
           </div>
+          <Pagination
+            totalItems={visiblePayments.length}
+            pageSize={pageSize}
+            currentPage={page}
+            onPageChange={setPage}
+          />
         </section>
       </div>
 
@@ -916,7 +939,7 @@ export function SettingsView({ settings, onSaveSettings, onResetDemo }) {
 
         <form onSubmit={handleSubmit} className="settings-form">
           <div className="settings-logo-row">
-            <img src="/images/kms-logo.png" alt="KMS Motors Logo" className="settings-logo" />
+            <img src="/images/dms-autos-full.png" alt="DMS AUTOS — Multibrand Showroom" className="settings-logo" />
             <div>
               <strong>Official Dealership Brand Mark</strong>
               <p className="cell-sub">Applied across customer header, quotation preview, and A4 tax invoices.</p>
@@ -935,7 +958,7 @@ export function SettingsView({ settings, onSaveSettings, onResetDemo }) {
           </div>
 
           <label className="field">
-            <span>Showroom Address</span>
+            <span>Showroom Location</span>
             <input name="address" defaultValue={settings.address} required />
           </label>
 
@@ -945,10 +968,15 @@ export function SettingsView({ settings, onSaveSettings, onResetDemo }) {
               <input name="phone" defaultValue={settings.phone} required />
             </label>
             <label className="field">
-              <span>Contact Email</span>
-              <input name="email" type="email" defaultValue={settings.email} required />
+              <span>Secondary Phone</span>
+              <input name="secondaryPhone" defaultValue={settings.secondaryPhone} required />
             </label>
           </div>
+
+          <label className="field">
+            <span>Contact Email (Optional)</span>
+            <input name="email" type="email" defaultValue={settings.email} />
+          </label>
 
           <div className="form-grid">
             <label className="field">

@@ -1,10 +1,20 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
-export function PublicModal({ modal, vehicles, onClose, onSubmit }) {
+export function PublicModal({ modal, vehicles, settings, onClose, onSubmit }) {
+  useEffect(() => {
+    if (!modal) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [modal, onClose]);
+
   if (!modal) return null;
 
   const isTestDrive = modal.kind === 'Test Drive';
+  const today = new Date().toISOString().slice(0, 10);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -21,11 +31,21 @@ export function PublicModal({ modal, vehicles, onClose, onSubmit }) {
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pub-modal-title">
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pub-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="modal-panel">
         <div className="modal-head">
           <div>
-            <span className="modal-kicker">KMS Motors · Karamadai</span>
+            <span className="modal-kicker">
+              {settings.businessName} · {settings.address}
+            </span>
             <h2 id="pub-modal-title">
               {isTestDrive ? 'Schedule a Test Ride' : 'Vehicle & Price Enquiry'}
             </h2>
@@ -43,7 +63,7 @@ export function PublicModal({ modal, vehicles, onClose, onSubmit }) {
             </label>
             <label className="field">
               <span>Mobile Number</span>
-              <input name="phone" required placeholder="10-digit mobile" />
+              <input name="phone" type="tel" required placeholder="Your mobile number" />
             </label>
           </div>
 
@@ -62,10 +82,10 @@ export function PublicModal({ modal, vehicles, onClose, onSubmit }) {
             <div className="form-grid">
               <label className="field">
                 <span>Preferred Date</span>
-                <input name="date" type="date" defaultValue="2026-11-30" required />
+                <input name="date" type="date" min={today} defaultValue={today} required />
               </label>
               <label className="field">
-                <span>Preferred Slot</span>
+                <span>Preferred Time</span>
                 <select name="time" defaultValue="11:00 AM">
                   <option value="10:00 AM">10:00 AM</option>
                   <option value="11:00 AM">11:00 AM</option>
@@ -93,7 +113,7 @@ export function PublicModal({ modal, vehicles, onClose, onSubmit }) {
               Cancel
             </button>
             <button type="submit" className="btn btn-primary">
-              {isTestDrive ? 'Confirm Test Ride' : 'Submit Enquiry'}
+              {isTestDrive ? 'Request Test Ride' : 'Submit Enquiry'}
             </button>
           </div>
         </form>

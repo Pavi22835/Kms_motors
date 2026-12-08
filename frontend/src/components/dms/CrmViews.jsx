@@ -15,9 +15,12 @@ import {
 } from 'lucide-react';
 import { LEAD_STAGES } from '../../data/seedData';
 import { formatINR, getTone } from '../../utils/format';
+import { Pagination } from '../Pagination';
 
 export function LeadsView({ leads, vehicles, onAddLead, onUpdateLead, onDeleteLead, onCreateQuoteFromLead }) {
   const [viewMode, setViewMode] = useState('pipeline');
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
   const [query, setQuery] = useState('');
   const [showAdd, setShowAdd] = useState(false);
 
@@ -164,7 +167,7 @@ export function LeadsView({ leads, vehicles, onAddLead, onUpdateLead, onDeleteLe
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((lead) => (
+                {filtered.slice((page - 1) * pageSize, page * pageSize).map((lead) => (
                   <tr key={lead.id}>
                     <td className="mono-cell">{lead.id}</td>
                     <td>
@@ -225,6 +228,12 @@ export function LeadsView({ leads, vehicles, onAddLead, onUpdateLead, onDeleteLe
               </tbody>
             </table>
           </div>
+          <Pagination
+            totalItems={filtered.length}
+            pageSize={pageSize}
+            currentPage={page}
+            onPageChange={setPage}
+          />
         </section>
       )}
 
@@ -540,7 +549,7 @@ export function CustomersView({ customers, sales, invoices, onAddCustomer }) {
                 </label>
                 <label className="field">
                   <span>City / Town</span>
-                  <input name="city" required defaultValue="Karamadai" />
+                  <input name="city" required placeholder="City / Town" />
                 </label>
               </div>
               <label className="field">
@@ -568,6 +577,8 @@ export function CustomersView({ customers, sales, invoices, onAddCustomer }) {
 export function TestDrivesView({ testDrives, vehicles, onAddTestDrive, onUpdateStatus }) {
   const [dateFilter, setDateFilter] = useState('All');
   const [showAdd, setShowAdd] = useState(false);
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
 
   const uniqueDates = useMemo(
     () => ['All', ...Array.from(new Set(testDrives.map((t) => t.date))).sort()],
@@ -633,7 +644,7 @@ export function TestDrivesView({ testDrives, vehicles, onAddTestDrive, onUpdateS
               </tr>
             </thead>
             <tbody>
-              {visible.map((td) => (
+              {visible.slice((page - 1) * pageSize, page * pageSize).map((td) => (
                 <tr key={td.id}>
                   <td className="mono-cell">{td.id}</td>
                   <td className="mono-cell">
@@ -678,6 +689,12 @@ export function TestDrivesView({ testDrives, vehicles, onAddTestDrive, onUpdateS
             </tbody>
           </table>
         </div>
+        <Pagination
+          totalItems={visible.length}
+          pageSize={pageSize}
+          currentPage={page}
+          onPageChange={setPage}
+        />
       </section>
 
       {showAdd && (
@@ -861,12 +878,12 @@ export function QuotationsView({
 
             <div className="print-sheet quotation-sheet">
               <div className="sheet-header">
-                <img src="/images/kms-logo.png" alt="KMS Motors" className="sheet-logo" />
+                <img src="/images/dms-autos-full.png" alt="DMS AUTOS — Multibrand Showroom" className="sheet-logo" />
                 <div className="sheet-company">
                   <strong>{settings.businessName}</strong>
                   <span>{settings.address}</span>
-                  <span>Phone: {settings.phone} · {settings.email}</span>
-                  <span>GSTIN: {settings.gstin}</span>
+                  <span>Phone: {settings.phone} · {settings.secondaryPhone}</span>
+                  {settings.gstin && <span>GSTIN: {settings.gstin}</span>}
                 </div>
               </div>
 
@@ -882,7 +899,7 @@ export function QuotationsView({
               <div className="sheet-customer">
                 <strong>Prepared For:</strong>
                 <div>{active.customerName}</div>
-                <div>{active.address}</div>
+                {active.address && <div>{active.address}</div>}
                 <div>Phone: {active.phone}</div>
               </div>
 
@@ -974,7 +991,7 @@ export function QuotationsView({
               </div>
               <label className="field">
                 <span>Address</span>
-                <input name="address" required defaultValue="Karamadai, Coimbatore" />
+                <input name="address" required placeholder="Customer address" />
               </label>
               <div className="form-grid">
                 <label className="field">

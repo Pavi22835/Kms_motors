@@ -98,7 +98,7 @@ export function RevenueSalesChart({ leadCount, salesTotalRevenue, salesCount }) 
                 x2={width - pad.right}
                 y1={y}
                 y2={y}
-                stroke="#e2e8f0"
+                stroke="#e4e4e7"
                 strokeWidth="1"
               />
               <text
@@ -106,7 +106,7 @@ export function RevenueSalesChart({ leadCount, salesTotalRevenue, salesCount }) 
                 y={y + 4}
                 textAnchor="end"
                 fontSize="10"
-                fill="#64748b"
+                fill="#71717a"
               >
                 {label}
               </text>
@@ -134,7 +134,7 @@ export function RevenueSalesChart({ leadCount, salesTotalRevenue, salesCount }) 
                   width={groupW - 8}
                   height={innerH}
                   rx="4"
-                  fill={isHover ? '#f1f5f9' : 'transparent'}
+                  fill={isHover ? '#f4f4f5' : 'transparent'}
                 />
                 <rect
                   x={cx - barW / 2}
@@ -142,7 +142,7 @@ export function RevenueSalesChart({ leadCount, salesTotalRevenue, salesCount }) 
                   width={barW}
                   height={hRev}
                   rx="3"
-                  fill={isHover ? '#c00c12' : '#0b192c'}
+                  fill={isHover ? '#d20f24' : '#111111'}
                 />
                 <text
                   x={cx}
@@ -150,7 +150,7 @@ export function RevenueSalesChart({ leadCount, salesTotalRevenue, salesCount }) 
                   textAnchor="middle"
                   fontSize="11"
                   fontWeight={isHover ? '700' : '500'}
-                  fill={isHover ? '#0b192c' : '#64748b'}
+                  fill={isHover ? '#111111' : '#71717a'}
                 >
                   {d.month}
                 </text>
@@ -174,7 +174,7 @@ export function RevenueSalesChart({ leadCount, salesTotalRevenue, salesCount }) 
                 width={groupW - 8}
                 height={innerH}
                 rx="4"
-                fill={isHover ? '#f1f5f9' : 'transparent'}
+                fill={isHover ? '#f4f4f5' : 'transparent'}
               />
               <rect
                 x={cx - barW - 2}
@@ -182,7 +182,7 @@ export function RevenueSalesChart({ leadCount, salesTotalRevenue, salesCount }) 
                 width={barW}
                 height={hEnq}
                 rx="3"
-                fill="#0b192c"
+                fill="#111111"
               />
               <rect
                 x={cx + 2}
@@ -190,7 +190,7 @@ export function RevenueSalesChart({ leadCount, salesTotalRevenue, salesCount }) 
                 width={barW}
                 height={hDel}
                 rx="3"
-                fill="#c00c12"
+                fill="#d20f24"
               />
               <text
                 x={cx}
@@ -198,7 +198,7 @@ export function RevenueSalesChart({ leadCount, salesTotalRevenue, salesCount }) 
                 textAnchor="middle"
                 fontSize="11"
                 fontWeight={isHover ? '700' : '500'}
-                fill={isHover ? '#0b192c' : '#64748b'}
+                fill={isHover ? '#111111' : '#71717a'}
               >
                 {d.month}
               </text>
@@ -213,9 +213,9 @@ export function RevenueSalesChart({ leadCount, salesTotalRevenue, salesCount }) 
 export function StockSegmentChart({ vehicles, inventory }) {
   const categories = ['Electric', 'Petrol', 'Commercial'];
   const palette = {
-    Electric: '#0b192c',
-    Petrol: '#c00c12',
-    Commercial: '#475569',
+    Electric: '#111111',
+    Petrol: '#d20f24',
+    Commercial: '#a1a1aa',
   };
 
   const modelCatMap = Object.fromEntries(vehicles.map((v) => [v.name, v.type]));
@@ -238,7 +238,7 @@ export function StockSegmentChart({ vehicles, inventory }) {
     <div className="mix-layout">
       <div className="donut-box">
         <svg viewBox="0 0 132 132" className="donut-svg" aria-label="Available stock by segment">
-          <circle cx="66" cy="66" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="15" />
+          <circle cx="66" cy="66" r={radius} fill="none" stroke="#e4e4e7" strokeWidth="15" />
           {totals.map((t) => {
             const len = (t.units / sumUnits) * circumference;
             const seg = (
@@ -258,10 +258,10 @@ export function StockSegmentChart({ vehicles, inventory }) {
             offset += len;
             return seg;
           })}
-          <text x="66" y="63" textAnchor="middle" fontSize="20" fontWeight="700" fill="#0b192c">
+          <text x="66" y="63" textAnchor="middle" fontSize="20" fontWeight="700" fill="#111111">
             {totals.reduce((s, t) => s + t.units, 0)}
           </text>
-          <text x="66" y="79" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#64748b">
+          <text x="66" y="79" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#71717a">
             READY UNITS
           </text>
         </svg>

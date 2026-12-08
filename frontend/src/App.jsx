@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
+import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 import { AdminDashboard } from './components/AdminDashboard';
 import { PublicModal } from './components/PublicModal';
 import { PublicSite } from './components/PublicSite';
@@ -23,6 +24,92 @@ import {
   saveStorage,
 } from './utils/format';
 
+const storageKeys = [
+  'kms-vehicles',
+  'kms-inventory',
+  'kms-leads',
+  'kms-customers',
+  'kms-suppliers',
+  'kms-purchases',
+  'kms-testdrives',
+  'kms-quotations',
+  'kms-sales',
+  'kms-invoices',
+  'kms-payments',
+  'kms-settings',
+];
+
+function rebrandStoredData(value) {
+  if (Array.isArray(value)) return value.map(rebrandStoredData);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => {
+        if (
+          typeof item === 'string' &&
+          ['address', 'city'].includes(key) &&
+          /Karamadai|Coimbatore/i.test(item)
+        ) {
+          return [key, ''];
+        }
+        return [key, rebrandStoredData(item)];
+      })
+    );
+  }
+  if (typeof value !== 'string') return value;
+  return value
+    .replace(/\bKMS Motors\b/gi, 'DMS AUTOS')
+    .replace(/\bKMS Multi-Brand\b/gi, 'DMS AUTOS')
+    .replace(/\b(?:KMS Fleet|DMS AUTOS Fleet)\b/gi, 'Commercial EV Demo')
+    .replace(/\bCoimbatore EV Mobility Dist\./gi, 'EV Mobility Distributor')
+    .replace(/\bKMS-/gi, 'DMS-')
+    .replace(/\bKMSM(?=[A-Z0-9-])/gi, 'DMSA');
+}
+
+function migrateStoredBranding() {
+  storageKeys.forEach((key) => {
+    const stored = loadStorage(key, null);
+    if (stored === null) return;
+
+    let migrated = rebrandStoredData(stored);
+    if (key === 'kms-settings') {
+      const migratedSettings =
+        migrated && typeof migrated === 'object' && !Array.isArray(migrated)
+          ? migrated
+          : {};
+      const oldPhone = String(stored.phone || '').replace(/\D/g, '');
+      const oldAddress = /Karamadai|Coimbatore/i.test(stored.address || '');
+      const oldTagline = stored.tagline === 'Multi-Brand Two-Wheeler Dealership';
+
+      Object.assign(migratedSettings, {
+        ...SEED_SETTINGS,
+        ...migratedSettings,
+        businessName:
+          stored.businessName === 'KMS Motors'
+            ? SEED_SETTINGS.businessName
+            : migratedSettings.businessName,
+        tagline: oldTagline ? SEED_SETTINGS.tagline : migratedSettings.tagline,
+        address: oldAddress ? SEED_SETTINGS.address : migratedSettings.address,
+        phone:
+          oldPhone === '9655544100' || oldPhone === '919655544100'
+            ? SEED_SETTINGS.phone
+            : migratedSettings.phone,
+        secondaryPhone: migratedSettings.secondaryPhone || SEED_SETTINGS.secondaryPhone,
+        email: /^sales@kmsmotors-demo\.in$/i.test(stored.email || '')
+          ? SEED_SETTINGS.email
+          : migratedSettings.email,
+        gstin: /\(Sample\)/i.test(stored.gstin || '')
+          ? SEED_SETTINGS.gstin
+          : migratedSettings.gstin,
+      });
+      migrated = migratedSettings;
+    }
+
+    if (JSON.stringify(stored) !== JSON.stringify(migrated)) {
+      saveStorage(key, migrated);
+    }
+  });
+}
+
 export default function App() {
   const [admin, setAdmin] = useState(false);
   const [page, setPage] = useState('Home');
@@ -31,10 +118,24 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [compare, setCompare] = useState([]);
   const [publicModal, setPublicModal] = useState(null);
+  const [toasts, setToasts] = useState([]);
 
-  const [vehicles, setVehicles] = useState(() =>
-    normalizeVehicles(loadStorage('kms-vehicles', SEED_VEHICLES))
-  );
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const notify = useCallback((message, type = 'success') => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => [...prev.slice(-3), { id, message, type }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3800);
+  }, []);
+
+  const [vehicles, setVehicles] = useState(() => {
+    migrateStoredBranding();
+    return normalizeVehicles(loadStorage('kms-vehicles', SEED_VEHICLES));
+  });
   const [inventory, setInventory] = useState(() =>
     loadStorage('kms-inventory', SEED_INVENTORY)
   );
@@ -87,11 +188,12 @@ export default function App() {
   const setCfg = persist(setSettings, 'kms-settings');
 
   const handlePublicSubmit = (payload) => {
+    const today = new Date().toISOString().slice(0, 10);
     if (payload.kind === 'Test Drives') {
       setTD((prev) => [
         {
           id: `TD-${Math.floor(400 + Math.random() * 500)}`,
-          date: payload.date || '2026-11-30',
+          date: payload.date || today,
           time: payload.time || '11:00 AM',
           customer: payload.name,
           phone: payload.phone,
@@ -109,7 +211,7 @@ export default function App() {
           model: payload.model,
           source: 'Website',
           stage: 'Test Ride',
-          followUpDate: payload.date || '2026-11-30',
+          followUpDate: payload.date || today,
           notes: payload.notes || 'Requested test ride via website',
         },
         ...prev,
@@ -123,7 +225,7 @@ export default function App() {
           model: payload.model,
           source: 'Website',
           stage: 'New',
-          followUpDate: '2026-11-30',
+          followUpDate: today,
           notes: payload.notes || 'Website vehicle enquiry',
         },
         ...prev,
@@ -145,7 +247,7 @@ export default function App() {
         validUntil: '2026-12-10',
         customerName: lead.name,
         phone: lead.phone,
-        address: 'Karamadai, Coimbatore',
+        address: '',
         model: lead.model,
         colour: modelObj?.colours?.[0] || 'Standard',
         qty: 1,
@@ -185,7 +287,7 @@ export default function App() {
           brand: target.brand,
           model: target.model,
           colour: modelObj?.colours?.[0] || 'Standard',
-          chassisNo: `KMSM${Date.now().toString().slice(-6)}${idx + 1}`,
+          chassisNo: `DMSA${Date.now().toString().slice(-6)}${idx + 1}`,
           engineNo: `MTR${Math.floor(10000 + Math.random() * 89999)}`,
           location: `Yard R-${idx + 1}`,
           availability: 'Available',
@@ -210,7 +312,7 @@ export default function App() {
         phone: qt.phone,
         model: qt.model,
         colour: qt.colour,
-        chassisNo: availUnit?.chassisNo || `KMSM-${Date.now().toString().slice(-6)}`,
+        chassisNo: availUnit?.chassisNo || `DMSA-${Date.now().toString().slice(-6)}`,
         amount: qt.exShowroom * qt.qty,
         stage: 'Booked',
         advisor: 'Dinesh K',
@@ -277,6 +379,7 @@ export default function App() {
           settings={settings}
           onExitAdmin={() => setAdmin(false)}
           actions={actions}
+          onNotify={notify}
         />
       ) : (
         <PublicSite
@@ -287,7 +390,6 @@ export default function App() {
           }}
           onOpenAdmin={() => setAdmin(true)}
           vehicles={vehicles}
-          inventory={inventory}
           settings={settings}
           filter={filter}
           setFilter={setFilter}
@@ -303,9 +405,40 @@ export default function App() {
       <PublicModal
         modal={publicModal}
         vehicles={vehicles}
+        settings={settings}
         onClose={() => setPublicModal(null)}
-        onSubmit={handlePublicSubmit}
+        onSubmit={(payload) => {
+          handlePublicSubmit(payload);
+          notify(
+            payload.kind === 'Test Drives'
+              ? `Test ride request received for ${payload.model}.`
+              : `Enquiry submitted for ${payload.model || 'DMS AUTOS'}.`,
+            'success'
+          );
+        }}
       />
+
+      {toasts.length > 0 && (
+        <div className="toast-viewport no-print" role="region" aria-label="Notifications">
+          {toasts.map((t) => {
+            const Icon = t.type === 'error' ? AlertCircle : t.type === 'info' ? Info : CheckCircle2;
+            return (
+              <div key={t.id} className={`toast-item toast-${t.type}`} role="status">
+                <Icon size={17} className="toast-icon" />
+                <span className="toast-message">{t.message}</span>
+                <button
+                  type="button"
+                  className="toast-close"
+                  onClick={() => dismissToast(t.id)}
+                  aria-label="Dismiss notification"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </>
   );
 }
