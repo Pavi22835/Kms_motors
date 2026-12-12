@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Footer } from './components/Footer';
-import { Navbar } from './components/Navbar';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { HomePage } from './pages/HomePage';
-import { VehiclesPage } from './pages/VehiclesPage';
+import { Footer } from './elements/Footer';
+import { Navbar } from './elements/Navbar';
+import { AboutPage } from './screens/AboutPage';
+import { ContactPage } from './screens/ContactPage';
+import { HomePage } from './screens/HomePage';
+import { VehiclesPage } from './screens/VehiclesPage';
 
 export function PublicSite({
   page,

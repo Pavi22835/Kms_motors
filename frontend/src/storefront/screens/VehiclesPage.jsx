@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Bike, Search } from 'lucide-react';
-import { VehicleCard } from '../components/VehicleCard';
+import { VehicleCard } from '../elements/VehicleCard';
 
 export function VehiclesPage({
   vehicles,

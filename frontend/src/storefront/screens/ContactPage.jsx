@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Clock, Mail, MapPin, MessageSquare, Phone } from 'lucide-react';
-import { toTelHref } from '../components/Navbar';
+import { toTelHref } from '../elements/Navbar';
 
 export function ContactPage({ settings, vehicles, onQuickEnquiry }) {
   const [contactSubmitted, setContactSubmitted] = useState(false);

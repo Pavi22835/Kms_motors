@@ -2858,3 +2858,139 @@ img {
     width: calc(100vw - 24px);
   }
 }
+
+
+/* Admin Mobile Responsiveness (320px–768px) */
+.dms-main,
+.dms-content {
+  min-width: 0;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .dms-topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .dms-content {
+    padding: 14px;
+  }
+
+  .panel-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-bar > * {
+    width: 100%;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Customers, Quotations & Invoices Alignment & Mobile Polish */
+.actions-col {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.num-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mono-cell {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .row-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .pagination-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+
+/* Mobile Responsiveness for Customers, Quotations & Invoices (Screen Only) */
+@media screen and (max-width: 768px) {
+  .dms-card,
+  .panel,
+  .split-grid,
+  .split-grid > *,
+  .customer-detail,
+  .quote-preview,
+  .invoice-preview,
+  .a4-sheet,
+  .doc-sheet {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .split-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .doc-head,
+  .doc-parties,
+  .doc-meta-grid,
+  .doc-totals {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .doc-actions,
+  .quote-actions,
+  .invoice-actions,
+  .panel-actions,
+  .detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+}

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { VEHICLE_CATEGORIES } from '../../data/seedData';
 import { formatINR, getTone } from '../../utils/format';
-import { Pagination } from '../components/Pagination';
+import { Pagination } from '../tables/Pagination';
 
 const PHOTO_PRESETS = [
   { label: 'Electric Scooter — Matte Blue', value: '/images/ev-spero.jpg' },

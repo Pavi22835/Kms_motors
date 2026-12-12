@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { LEAD_STAGES } from '../../data/seedData';
 import { computeInvoiceTotals, formatINR, getTone } from '../../utils/format';
-import { RevenueSalesChart, StockSegmentChart } from '../components/Charts';
+import { RevenueSalesChart, StockSegmentChart } from '../charts/Charts';
 
 export function DashboardView({
   vehicles,

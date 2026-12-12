@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { HeroBanner } from '../components/HeroBanner';
-import { VehicleCard } from '../components/VehicleCard';
+import { HeroBanner } from '../elements/HeroBanner';
+import { VehicleCard } from '../elements/VehicleCard';
 
 export function HomePage({
   vehicles,

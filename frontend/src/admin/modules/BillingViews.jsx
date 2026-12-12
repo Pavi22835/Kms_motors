@@ -13,7 +13,7 @@ import {
   formatINR,
   getTone,
 } from '../../utils/format';
-import { Pagination } from '../components/Pagination';
+import { Pagination } from '../tables/Pagination';
 
 const DELIVERY_STAGES = ['Booked', 'Finance / RTO', 'PDI Ready', 'Delivered'];
 

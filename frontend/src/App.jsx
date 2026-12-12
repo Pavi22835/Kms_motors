@@ -1,8 +1,11 @@
-import React, { useCallback, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
-import { AdminDashboard } from './admin/AdminDashboard';
-import { PublicModal } from './components/PublicModal';
-import { PublicSite } from './public/PublicSite';
+import { PublicModal } from './dialogs/PublicModal';
+import { PublicSite } from './storefront/PublicSite';
+
+const AdminDashboard = lazy(() =>
+  import('./admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
 import {
   SEED_CUSTOMERS,
   SEED_INVENTORY,
@@ -362,25 +365,33 @@ export default function App() {
   return (
     <>
       {admin ? (
-        <AdminDashboard
-          tab={tab}
-          setTab={setTab}
-          vehicles={vehicles}
-          inventory={inventory}
-          leads={leads}
-          customers={customers}
-          suppliers={suppliers}
-          purchases={purchases}
-          testDrives={testDrives}
-          quotations={quotations}
-          sales={sales}
-          invoices={invoices}
-          payments={payments}
-          settings={settings}
-          onExitAdmin={() => setAdmin(false)}
-          actions={actions}
-          onNotify={notify}
-        />
+        <Suspense
+          fallback={
+            <div style={{ padding: 32, textAlign: 'center', color: 'var(--muted)' }}>
+              Loading DMS Dashboard…
+            </div>
+          }
+        >
+          <AdminDashboard
+            tab={tab}
+            setTab={setTab}
+            vehicles={vehicles}
+            inventory={inventory}
+            leads={leads}
+            customers={customers}
+            suppliers={suppliers}
+            purchases={purchases}
+            testDrives={testDrives}
+            quotations={quotations}
+            sales={sales}
+            invoices={invoices}
+            payments={payments}
+            settings={settings}
+            onExitAdmin={() => setAdmin(false)}
+            actions={actions}
+            onNotify={notify}
+          />
+        </Suspense>
       ) : (
         <PublicSite
           page={page}

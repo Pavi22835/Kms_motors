@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { LEAD_STAGES } from '../../data/seedData';
 import { formatINR, getTone } from '../../utils/format';
-import { Pagination } from '../components/Pagination';
+import { Pagination } from '../tables/Pagination';
 
 export function LeadsView({ leads, vehicles, onAddLead, onUpdateLead, onDeleteLead, onCreateQuoteFromLead }) {
   const [viewMode, setViewMode] = useState('pipeline');
